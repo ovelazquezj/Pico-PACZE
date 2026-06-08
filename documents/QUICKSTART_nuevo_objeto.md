@@ -2,8 +2,8 @@
 
 Recetas rápidas para generar la geometría de un protector con tus propias
 dimensiones o para tu propio objeto. Todo produce un **STL**. Para el contexto
-completo ver el `SRS_protector_picogk.md` (contrato), `INTEGRACION.md` (build) y
-`optim/README.md` (optimización).
+completo ver el `requirements/SRS_protector_picogk.md` (contrato), `INTEGRACION.md` (build) y
+`../optim/README.md` (optimización).
 
 ## 0. Prerrequisitos (una sola vez)
 

@@ -10,7 +10,7 @@
 | `.claude/agents/verificador-api.md` | roster | Subagente solo-lectura para verificar firmas. |
 | `.claude/agents/implementador.md` | roster | Subagente de implementación C# + build. |
 | `.claude/agents/probador.md` | roster | Subagente de validación mapeada al checklist. |
-| `docs/firmas_verificadas.md` | verificador-api | Firmas PicoGK confirmadas contra `leap71/PicoGK` main. |
+| `firmas_verificadas.md` | verificador-api | Firmas PicoGK confirmadas contra `leap71/PicoGK` main. |
 | `src/ProtectorCrushZone.cs` | implementador | Implementación (clase con `static void Run()`). |
 | `src/ProtectorValidacion.cs` | probador | Validación G1–G13 (sin runtime + smoke run). |
 

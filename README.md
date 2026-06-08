@@ -12,19 +12,24 @@ geometry kernel in C#.
 
 ## What's in this repository
 
+Documentation is organized in two folders: **`requirements/`** (SDD: SRS, RFCs,
+orchestration prompt) and **`documents/`** (runbook, quickstart, integration,
+reference). `README.md` and the licenses stay at the root.
+
 | File | Purpose |
 |------|---------|
-| `SRS_protector_picogk.md` | Software Requirements Specification, written for an AI code-generation agent. Verified PicoGK API signatures, input schema, algorithmic flow, code guardrails, and acceptance checklist. |
-| `Runbook_entorno_Windows11_PicoGK.md` | Human-facing environment runbook: installation, execution, visualization, and 3D-printability validation on Windows 11. |
+| `README.md` | This file. |
 | `LICENSE` | MIT License — applies to source code. |
 | `LICENSE-CONTENT.md` | CC BY 4.0 — applies to content and documentation. |
-| `README.md` | This file. |
-| `QUICKSTART_nuevo_objeto.md` | Quick recipes to generate a protector for a new object/shape. |
-| `INTEGRACION.md` | How the generated C# integrates and builds; acceptance-checklist status. |
-| `docs/firmas_verificadas.md` | Verified PicoGK API signatures (against `leap71/PicoGK`). |
-| `RFC-001_optimizacion_evolutiva.md` | RFC: evolutionary multi-objective optimization (NSGA-II) layer. |
-| `RFC-002_exploracion_formas.md` | RFC: shape exploration (lattice topologies + macro forms). |
-| `Documento_didactico_diseno_evolutivo.md` | Teaching companion to the RFCs (the *why* and *what*). |
+| `requirements/SRS_protector_picogk.md` | Software Requirements Specification (the contract): verified API signatures, input schema, algorithmic flow, guardrails, acceptance checklist. |
+| `requirements/RFC-001_optimizacion_evolutiva.md` | RFC: evolutionary multi-objective optimization (NSGA-II) layer. |
+| `requirements/RFC-002_exploracion_formas.md` | RFC: shape exploration (lattice topologies + macro forms). |
+| `requirements/PROMPT_EQUIPO_CLAUDE_CODE.md` | Orchestration prompt used to drive the build. |
+| `documents/Runbook_entorno_Windows11_PicoGK.md` | Environment runbook: install, run, visualize, 3D-printability validation (Windows 11). |
+| `documents/QUICKSTART_nuevo_objeto.md` | Quick recipes to generate a protector for a new object/shape. |
+| `documents/INTEGRACION.md` | How the generated C# integrates and builds; acceptance-checklist status. |
+| `documents/firmas_verificadas.md` | Verified PicoGK API signatures (against `leap71/PicoGK`). |
+| `documents/Documento_didactico_diseno_evolutivo.md` | Teaching companion to the RFCs (the *why* and *what*). |
 | `src/` | C# generator: `ProtectorCrushZone` (geometry) + `ProtectorGenerador` (JSON bridge). |
 | `ProtectorApp/` | Runnable .NET project (references `PicoGK 2.2.0` via NuGet). |
 | `optim/` | Python optimization layer (pymoo NSGA-II + PyNite); see `optim/README.md`. |
@@ -59,7 +64,7 @@ For setup and printing, read the runbook.
   leaving an **immutable, reproducible evidence package per experiment**. The FEM proxy
   ranks relative stiffness; it does **not** predict impact collapse (see RFC-001 §5).
 - **Quick start:** to generate a protector for a new object, read
-  `QUICKSTART_nuevo_objeto.md`.
+  `documents/QUICKSTART_nuevo_objeto.md`.
 
 > Build artifacts (`bin/`, `obj/`), generated meshes (`*.stl`) and the PicoGK source
 > zip are git-ignored; the native runtime is restored from the `PicoGK` NuGet package.

@@ -2,8 +2,8 @@
 //  Programmable Asymmetric Crush Zone Enclosure
 //  Protector perimetral con gradiente de rigidez unidireccional (PicoGK / C#)
 //
-//  Contrato: SRS_protector_picogk.md  (FUNCIONES 1-5, guardrails G1-G13, Adenda A)
-//  Firmas API: docs/firmas_verificadas.md  (verificadas contra leap71/PicoGK main)
+//  Contrato: requirements/SRS_protector_picogk.md  (FUNCIONES 1-5, guardrails G1-G13, Adenda A)
+//  Firmas API: documents/firmas_verificadas.md  (verificadas contra leap71/PicoGK main)
 //  Salida: STL.  3MF fuera de alcance (conversion externa en el slicer).
 //
 //  Copyright (c) 2026 Omar Francisco Velazquez Juarez. MIT License (ver LICENSE).
