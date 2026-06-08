@@ -1,0 +1,15 @@
+{
+  "id": "finalista_7",
+  "RadioVigaExterior": 0.5769,
+  "RadioVigaInterior": 2.0572,
+  "PasoCelda": 5.4212,
+  "GrosorProtector": 8.6904,
+  "ResolucionVoxel": 0.1891,
+  "DimensionesCaja": [
+    30.0,
+    24.0,
+    18.0
+  ],
+  "DiametroBoquilla": 0.4,
+  "ExportarStl": true
+}

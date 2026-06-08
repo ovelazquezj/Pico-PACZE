@@ -1,0 +1,8 @@
+{
+  "id": "protector_malla",
+  "ok": true,
+  "n_nodos": 200,
+  "n_beams": 408,
+  "ruta_grafo": "optim/resultados/finalistas\\lattice_graph_protector_malla.json",
+  "ruta_stl": "optim/resultados/finalistas\\protector_malla.stl"
+}

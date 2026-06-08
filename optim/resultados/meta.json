@@ -1,0 +1,17 @@
+{
+  "n_frente": 24,
+  "seed": 1,
+  "pop": 24,
+  "gen": 15,
+  "n_offsprings": 12,
+  "tiempo_s": 291.7,
+  "caja_mm": [
+    30.0,
+    24.0,
+    18.0
+  ],
+  "material_fuente": "PLACEHOLDER: valores tipicos de TPU Shore 95A (p.ej. TDS de filamentos TPU 95A; E~20-40 MPa, nu~0.48, rho~1.2 g/cm3). REEMPLAZAR con la ficha tecnica del material real.",
+  "limitacion_proxy": "FEM lineal-elastico y cuasi-estatico: ORDENA rigidez relativa, NO predice colapso por impacto (no-lineal/dinamico). RFC §5.",
+  "f1": "masa_g = volumen ANALITICO de la lattice x densidad TPU (proxy; sobreestima solapes). El volumen PicoGK exacto se recalcula en finalize.py.",
+  "f2": "desplazamiento_max_mm bajo carga vertical unitaria; base inferior empotrada."
+}

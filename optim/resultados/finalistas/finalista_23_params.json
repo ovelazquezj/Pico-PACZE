@@ -1,0 +1,15 @@
+{
+  "id": "finalista_23",
+  "RadioVigaExterior": 1.3367,
+  "RadioVigaInterior": 2.9273,
+  "PasoCelda": 4.3929,
+  "GrosorProtector": 11.067,
+  "ResolucionVoxel": 0.4383,
+  "DimensionesCaja": [
+    30.0,
+    24.0,
+    18.0
+  ],
+  "DiametroBoquilla": 0.4,
+  "ExportarStl": true
+}

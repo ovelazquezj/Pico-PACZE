@@ -19,6 +19,15 @@ geometry kernel in C#.
 | `LICENSE` | MIT License — applies to source code. |
 | `LICENSE-CONTENT.md` | CC BY 4.0 — applies to content and documentation. |
 | `README.md` | This file. |
+| `QUICKSTART_nuevo_objeto.md` | Quick recipes to generate a protector for a new object/shape. |
+| `INTEGRACION.md` | How the generated C# integrates and builds; acceptance-checklist status. |
+| `docs/firmas_verificadas.md` | Verified PicoGK API signatures (against `leap71/PicoGK`). |
+| `RFC-001_optimizacion_evolutiva.md` | RFC: evolutionary multi-objective optimization (NSGA-II) layer. |
+| `RFC-002_exploracion_formas.md` | RFC: shape exploration (lattice topologies + macro forms). |
+| `Documento_didactico_diseno_evolutivo.md` | Teaching companion to the RFCs (the *why* and *what*). |
+| `src/` | C# generator: `ProtectorCrushZone` (geometry) + `ProtectorGenerador` (JSON bridge). |
+| `ProtectorApp/` | Runnable .NET project (references `PicoGK 2.2.0` via NuGet). |
+| `optim/` | Python optimization layer (pymoo NSGA-II + PyNite); see `optim/README.md`. |
 
 ## Technical summary
 
@@ -37,6 +46,23 @@ geometry kernel in C#.
 
 For full requirements, variable schemas, and code guardrails, read the SRS.
 For setup and printing, read the runbook.
+
+## Code and optimization layer
+
+- **Generator (C# / PicoGK):** `src/ProtectorCrushZone.cs` builds the beam-lattice
+  protector — box, cylinder, sphere or **arbitrary mesh** — with a continuous
+  stiffness gradient and selectable lattice topology; `src/ProtectorGenerador.cs` is
+  the JSON bridge. Runnable via `ProtectorApp/` (`dotnet run -c Release`). Output: STL.
+- **Optimization layer (Python / `optim/`):** NSGA-II (pymoo) + a linear frame-FEM
+  proxy (PyNite) search the material-vs-stiffness **Pareto front** (RFC-001). RFC-002
+  adds lattice topologies (orthogonal / face-diagonal / BCC / octet) and macro shapes,
+  leaving an **immutable, reproducible evidence package per experiment**. The FEM proxy
+  ranks relative stiffness; it does **not** predict impact collapse (see RFC-001 §5).
+- **Quick start:** to generate a protector for a new object, read
+  `QUICKSTART_nuevo_objeto.md`.
+
+> Build artifacts (`bin/`, `obj/`), generated meshes (`*.stl`) and the PicoGK source
+> zip are git-ignored; the native runtime is restored from the `PicoGK` NuGet package.
 
 ## Licensing
 

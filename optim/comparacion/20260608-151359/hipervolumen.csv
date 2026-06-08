@@ -1,0 +1,7 @@
+configuracion,hipervolumen_norm,n_frente
+esfera/ortogonal,1.20251,16
+cilindro/ortogonal,1.19792,16
+caja/ortogonal,1.18432,16
+caja/diag_cara,1.14776,16
+caja/octet,1.12157,16
+caja/diag_cuerpo,1.10168,16

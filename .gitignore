@@ -1,0 +1,21 @@
+# .NET build outputs
+bin/
+obj/
+
+# Paquete fuente de PicoGK (externo; el runtime llega por el NuGet PicoGK)
+PicoGK-PicoGK-v2.2.0.zip
+
+# Mallas generadas (grandes y regenerables) — se reconstruyen con el generador
+*.stl
+
+# Estado del viewer GLFW / logs
+imgui.ini
+*.log
+
+# Cache de Python
+__pycache__/
+*.pyc
+
+# Intercambio runtime del puente (efimero)
+optim/bridge/
+optim/experimentos/*/bridge/

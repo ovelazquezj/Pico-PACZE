@@ -1,0 +1,1 @@
+[{ "id":"protector_malla","RadioVigaExterior":0.8,"RadioVigaInterior":2.2,"PasoCelda":4.0,"GrosorProtector":7.0,"ResolucionVoxel":0.26,"DimensionesCaja":[10,10,10],"DiametroBoquilla":0.4,"ExportarStl":true,"Topologia":"ortogonal","FormaMacro":"malla","RutaMallaMacro":"optim/objeto_prueba.stl" }]

@@ -1,0 +1,4 @@
+idx_pareto,masa_g,desplazamiento_mm,RadioVigaExterior,RadioVigaInterior,PasoCelda,GrosorProtector,diam_viga_min_mm
+10,25.0267,0.0240145,0.9630,1.0395,5.5548,11.7946,1.926
+14,45.5901,0.00686694,1.0078,2.5738,5.4325,10.3380,2.0155
+15,60.4088,0.00434168,1.0078,2.4686,5.1103,10.3380,2.0155

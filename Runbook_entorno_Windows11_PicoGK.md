@@ -29,11 +29,15 @@
 - Abrir panel de extensiones, buscar **C#**, instalar **C# Dev Kit** (instala también el soporte base de lenguaje C#).
 - Reiniciar VS Code al terminar.
 
-### Paso 3 — Runtime de PicoGK (installer oficial)
-- Descargar el **installer de Windows** desde la página oficial de releases: `github.com/leap71/PicoGK/releases` (tomar la última versión estable).
-- El installer instala automáticamente el runtime nativo (C++ / OpenVDB / GLFW). El runtime correcto se incluye con cada versión; no instalar runtime por separado.
-- El installer de Windows usa InnoSetup.
-- Qué deja en el sistema: documentado en `Documentation/WhatIsInstalled.md` del repo.
+### Paso 3 — Runtime de PicoGK (vía paquete NuGet)
+- **El installer fue retirado.** El último release con `.exe` fue **v1.7.5** (oct 2024); en **v1.7.7.5** LEAP 71 movió la distribución a NuGet y retiró el installer. Las releases actuales (**v2.x**) **no traen assets**: no hay nada que "instalar" aparte del paquete.
+- El **runtime nativo** (C++ / OpenVDB / GLFW) viaja **dentro del paquete NuGet `PicoGK`** — su `.csproj` empaqueta `native/win-x64/*.dll` en `runtimes/win-x64/native`. Por eso `dotnet restore` / `dotnet build` lo descarga y lo copia a la salida automáticamente.
+- En el proyecto basta una referencia de paquete:
+  ```
+  dotnet add package PicoGK
+  ```
+  Usar una versión **>= 1.7.7.5** (idealmente la última, p. ej. **2.2.0**). ⚠️ El repo `PicoGK_Examples` (rama main) todavía fija `PicoGK 1.7.7.4`, **anterior** al cambio: esa versión esperaba el runtime del installer (ya inexistente) y daría `DllNotFound`. Subir esa referencia a `2.2.0`.
+- Requisito de plataforma: **Windows 64-bit** (o macOS Apple Silicon). No requiere permisos de administrador ni InnoSetup.
 
 ### Paso 4 — Proyecto base (PicoGK_Examples)
 - Descargar el proyecto **PicoGK_Examples** desde el GitHub de LEAP 71.

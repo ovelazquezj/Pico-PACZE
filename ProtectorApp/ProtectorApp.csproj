@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>ProtectorApp</RootNamespace>
+    <AssemblyName>ProtectorApp</AssemblyName>
+  </PropertyGroup>
+
+  <!-- Runtime nativo incluido en el paquete NuGet (sin installer). -->
+  <ItemGroup>
+    <PackageReference Include="PicoGK" Version="2.2.0" />
+  </ItemGroup>
+
+  <!-- Codigo del protector (fuente unica en ../src). -->
+  <ItemGroup>
+    <Compile Include="..\src\ProtectorCrushZone.cs" />
+    <Compile Include="..\src\ProtectorValidacion.cs" />
+    <Compile Include="..\src\ProtectorGenerador.cs" />
+  </ItemGroup>
+
+</Project>

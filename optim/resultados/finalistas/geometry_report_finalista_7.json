@@ -1,0 +1,9 @@
+{
+  "id": "finalista_7",
+  "ok": true,
+  "volumen_mm3": 16372.228,
+  "n_nodos": 414,
+  "n_beams": 988,
+  "ruta_stl": "optim\\resultados\\finalistas\\finalista_7.stl",
+  "ruta_grafo": "optim\\resultados\\finalistas\\lattice_graph_finalista_7.json"
+}
