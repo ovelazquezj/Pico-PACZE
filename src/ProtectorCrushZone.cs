@@ -42,6 +42,7 @@ public static class ProtectorCrushZone
         public string  strTopologia;         // RFC-002: ortogonal|diag_cara|diag_cuerpo|octet
         public string  strFormaMacro;        // RFC-002: caja|cilindro|esfera|prisma
         public int     nLadosPrisma;         // RFC-002 (prisma): N lados de la seccion (3=triangulo, 5=pentagono, 6=hexagono...)
+        public float   fFactorNodo;          // RFC-002 (nodos): esfera en cada nodo = factor * radio de viga incidente (0=off, junta ortogonal "cuadrada"; ~1.3-1.6 redondea la junta)
     }
 
     /// <summary>Configuracion por defecto. Satisface todas las invariantes (G2,G3,G12).</summary>
@@ -59,7 +60,8 @@ public static class ProtectorCrushZone
         bIncluirDiagonales = false,
         strTopologia       = "ortogonal",   // RFC-002
         strFormaMacro      = "caja",         // RFC-002
-        nLadosPrisma       = 6               // RFC-002 (solo aplica si strFormaMacro=prisma)
+        nLadosPrisma       = 6,              // RFC-002 (solo aplica si strFormaMacro=prisma)
+        fFactorNodo        = 0f              // RFC-002 (sin esfera de nodo: junta ortogonal por defecto)
     };
 
     /// <summary>
@@ -88,7 +90,8 @@ public static class ProtectorCrushZone
         bIncluirDiagonales = false,
         strTopologia       = "ortogonal",
         strFormaMacro      = "caja",
-        nLadosPrisma       = 6
+        nLadosPrisma       = 6,
+        fFactorNodo        = 0f
     };
 
     // -----------------------------------------------------------------------
@@ -184,6 +187,28 @@ public static class ProtectorCrushZone
             lat.AddBeam(new Vector3(a[0], a[1], a[2]), new Vector3(b[0], b[1], b[2]),
                         graph.RadioA[e], graph.RadioB[e], true);
         }
+
+        // RFC-002 (nodos esfericos): si FactorNodo>0, coloca una esfera en cada nodo con
+        // radio = FactorNodo * (radio de viga MAS GRUESO que llega a ese nodo). Suaviza la
+        // junta ortogonal "cuadrada" (union de cilindros perpendiculares) a un filete
+        // redondo/organico, respetando el gradiente. FactorNodo=0 => geometria intacta.
+        if (P.fFactorNodo > 0f && graph.Nodos.Count > 0)
+        {
+            var fRadNodo = new float[graph.Nodos.Count];   // max radio de viga incidente por nodo
+            for (int e = 0; e < graph.Vigas.Count; e++)
+            {
+                int ia = graph.Vigas[e][0], ib = graph.Vigas[e][1];
+                if (graph.RadioA[e] > fRadNodo[ia]) fRadNodo[ia] = graph.RadioA[e];
+                if (graph.RadioB[e] > fRadNodo[ib]) fRadNodo[ib] = graph.RadioB[e];
+            }
+            for (int n = 0; n < graph.Nodos.Count; n++)
+            {
+                if (fRadNodo[n] <= 0f) continue;   // nodo sin viga incidente
+                float[] c = graph.Nodos[n];
+                lat.AddSphere(new Vector3(c[0], c[1], c[2]), P.fFactorNodo * fRadNodo[n]);
+            }
+        }
+
         // FUNCION 4 - voxelizar UNA sola vez (G6). Banda confinada por filtrado de nodos.
         return new Voxels(lat);
     }

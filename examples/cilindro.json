@@ -9,5 +9,6 @@
   "DiametroBoquilla": 0.4,
   "ExportarStl": true,
   "Topologia": "ortogonal",
-  "FormaMacro": "cilindro"
+  "FormaMacro": "cilindro",
+  "FactorNodo": 0.0
 }

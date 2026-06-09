@@ -44,6 +44,7 @@ public static class ProtectorGenerador
         public string Topologia { get; set; } = "ortogonal";  // RFC-002
         public string FormaMacro { get; set; } = "caja";       // RFC-002: caja|cilindro|esfera|prisma|malla
         public int LadosPrisma { get; set; } = 6;              // RFC-002: N lados si FormaMacro=prisma (3,5,6,8...)
+        public float FactorNodo { get; set; } = 0f;            // RFC-002: esfera en cada nodo = factor * radio viga incidente (0=off; ~1.3-1.6 redondea la junta)
         public string RutaMallaMacro { get; set; } = "";        // RFC-002: STL del objeto si FormaMacro=malla
     }
 
@@ -69,7 +70,8 @@ public static class ProtectorGenerador
         bIncluirDiagonales = false,
         strTopologia       = dto.Topologia,
         strFormaMacro      = dto.FormaMacro,
-        nLadosPrisma       = dto.LadosPrisma
+        nLadosPrisma       = dto.LadosPrisma,
+        fFactorNodo        = dto.FactorNodo
     };
 
     // ---------------------------------------------------------------------

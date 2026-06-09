@@ -45,7 +45,8 @@ La más rápida. Edita un `params.json` con tus dimensiones y `FormaMacro` =
   "ExportarStl": true,
   "Topologia": "ortogonal",
   "FormaMacro": "caja",
-  "LadosPrisma": 6
+  "LadosPrisma": 6,
+  "FactorNodo": 0
 }
 ```
 Genera el STL (abre/cierra el viewer una vez):
@@ -59,6 +60,10 @@ dotnet "$APP" generate mi_params.json carpeta_salida
   con cara plana abajo). Pon `FormaMacro: "prisma"` y `LadosPrisma`: `3`=triángulo, `5`=pentágono,
   `6`=hexágono, `8`=octágono… El polígono se inscribe en `min(X,Y)` y la banda completa se ajusta
   al dominio sin recortar esquinas (`LadosPrisma` se ignora con las demás formas).
+- **`FactorNodo`** = forma de la junta del nodo. `0` deja la junta "cuadrada" (solape de cilindros,
+  comportamiento por defecto); `~1.3–1.6` coloca una **esfera** en cada nodo (radio = factor × radio
+  de viga incidente) → junta redonda/orgánica. Aplica a todas las formas y topologías; no cambia la
+  topología, solo la junta. Ver ejemplos `../examples/nodo_*.json`.
 
 ---
 

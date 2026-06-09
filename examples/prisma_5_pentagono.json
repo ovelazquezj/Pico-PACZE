@@ -10,5 +10,6 @@
   "ExportarStl": true,
   "Topologia": "ortogonal",
   "FormaMacro": "prisma",
-  "LadosPrisma": 5
+  "LadosPrisma": 5,
+  "FactorNodo": 0.0
 }

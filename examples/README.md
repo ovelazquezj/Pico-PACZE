@@ -6,7 +6,8 @@ regenerables); con un solo comando reconstruyes la malla a partir de la receta.
 
 Todos comparten la misma "envolvente" (caja 60×60×40 mm, grosor 10 mm, vigas
 1.5→3.0 mm, paso 8 mm, voxel 0.5 mm, topología `ortogonal`) para que las formas
-sean **directamente comparables**: solo cambia `FormaMacro` (y `LadosPrisma` en el prisma).
+sean **directamente comparables**: solo cambia `FormaMacro` (y `LadosPrisma` en el
+prisma; `FactorNodo` en los ejemplos `nodo_*`, ver más abajo).
 
 ## Cómo generar cualquiera
 
@@ -26,10 +27,10 @@ dotnet $APP generate examples\prisma_6_hexagono.json salidas_prismas
 # -> salidas_prismas\<id>.stl  (+ geometry_report_<id>.json + lattice_graph_<id>.json)
 ```
 
-Genera **todos** de una sola pasada (una ventana en lugar de siete):
+Genera **todos** de una sola pasada (una sola ventana en lugar de una por receta):
 
 ```powershell
-# PowerShell: junta las 7 recetas en un batch y voxeliza en una corrida
+# PowerShell: junta TODAS las recetas de examples\ en un batch y voxeliza en una corrida
 $batch = Get-ChildItem examples\*.json | ForEach-Object { Get-Content $_ -Raw | ConvertFrom-Json }
 $batch | ForEach-Object { $_.ExportarStl = $true }
 $batch | ConvertTo-Json -Depth 5 | Set-Content salidas_prismas\galeria_batch.json -Encoding utf8
@@ -59,10 +60,33 @@ material. Al aumentar los lados del prisma (3→8) el volumen crece y **tiende a
 cilindro** (el cilindro es el prisma de infinitos lados). La esfera es la más ligera
 porque solo ocupa un casquete dentro de la dimensión menor.
 
+## Forma de la junta del nodo (`FactorNodo`)
+
+Las juntas "cuadradas" que se ven donde se cruzan las vigas **no son un conector**:
+son el solape de los cilindros ortogonales, sin nada en el nodo. Con `FactorNodo > 0`
+se coloca una **esfera en cada nodo** (radio = `FactorNodo` × el radio de la viga más
+gruesa que llega a ese nodo), convirtiendo la junta de cubo a **filete redondo/orgánico**
+y respetando el gradiente (nodos interiores más grandes, exteriores más chicos). Es
+independiente de la forma y de la topología; `FactorNodo = 0` deja la geometría idéntica
+a la actual. Valores útiles: `~1.3–1.6`.
+
+| Archivo | `FormaMacro` | `FactorNodo` | Volumen* | Nodos / Vigas |
+|---|---|---|---|---|
+| `prisma_6_hexagono.json` | `prisma` (6) | 0 (junta cuadrada) | 66 408 mm³ | 371 / 783 |
+| `nodo_hexagono_esferico.json` | `prisma` (6) | 1.5 (junta esférica) | 77 088 mm³ | 371 / 783 |
+| `caja.json` | `caja` | 0 (junta cuadrada) | 131 104 mm³ | 723 / 1753 |
+| `nodo_caja_esferico.json` | `caja` | 1.5 (junta esférica) | 144 089 mm³ | 723 / 1753 |
+
+\* Mismas condiciones y fecha que la tabla anterior. **Nodos/Vigas idénticos** entre
+cada par: la esfera es geometría que se suma a la junta, **no** un nodo nuevo del grafo
+— la topología no cambia, solo la forma de la junta. El sobrecosto de material es
+`+16 %` (hexágono) y `+10 %` (caja).
+
 ## Hacer tu propia forma
 
 Copia cualquier receta, cambia `FormaMacro` a `caja` | `cilindro` | `esfera` |
-`prisma` (y `LadosPrisma` a 3, 5, 6, 7, 8, 10… si es prisma) y vuelve a generar.
+`prisma` (y `LadosPrisma` a 3, 5, 6, 7, 8, 10… si es prisma), opcionalmente pon
+`FactorNodo` a `~1.3–1.6` para juntas esféricas, y vuelve a generar.
 Reglas duras que el generador valida y aborta si se violan: `RadioVigaExterior <
 RadioVigaInterior` (G2), `ResolucionVoxel <= RadioVigaExterior/3` (G3),
 `2*RadioVigaExterior >= DiametroBoquilla` (G12).
