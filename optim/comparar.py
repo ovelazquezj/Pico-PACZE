@@ -55,7 +55,10 @@ def cargar():
             continue
         F = np.array([[float(r["masa_g"]), float(r["desplazamiento_mm"])] for r in rows])
         c = man["config"]
-        exps.append({"label": f"{c['forma_macro']}/{c['topologia']}", "F": F, "id": man["id_experimento"]})
+        forma_lab = c["forma_macro"]
+        if forma_lab == "prisma" and c.get("lados_prisma"):
+            forma_lab = f"prisma{c['lados_prisma']}"   # distingue triangulo/pentagono/... en la comparacion
+        exps.append({"label": f"{forma_lab}/{c['topologia']}", "F": F, "id": man["id_experimento"]})
     return exps
 
 

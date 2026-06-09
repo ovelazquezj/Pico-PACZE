@@ -59,6 +59,7 @@ class ProtectorProblem(Problem):
                 "ExportarStl": False,
                 "Topologia": cfg.get("topologia", "ortogonal"),   # RFC-002
                 "FormaMacro": cfg.get("forma", "caja"),            # RFC-002
+                "LadosPrisma": int(cfg.get("lados", 6)),           # RFC-002 (forma=prisma: 3,5,6,8...)
                 "RutaMallaMacro": cfg.get("ruta_malla", ""),       # RFC-002 (forma=malla)
             })
         batch_path = os.path.join(bridge, f"batch_g{self.gen:03d}.json")

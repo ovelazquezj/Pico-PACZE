@@ -104,16 +104,18 @@ def _actualizar_indice(nombre, man, n_imprimibles):
 
 def correr(fase, forma, topo, seed=1, pop=14, gen=7, noff=7,
            caja=(22, 18, 14), paso=(5.0, 8.0), grosor=(8.0, 12.0),
-           diam_min=1.0, paso_max=6.0, limpiar_bridge=True, ruta_malla=""):
+           diam_min=1.0, paso_max=6.0, limpiar_bridge=True, ruta_malla="", lados=6):
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-    nombre = f"{stamp}_{fase}_{forma}_{topo}_seed{seed}"
+    # etiqueta que distingue prismas por N lados (prisma3/prisma5/...) sin romper el contrato C# (forma="prisma")
+    etq = forma if forma != "prisma" else f"prisma{lados}"
+    nombre = f"{stamp}_{fase}_{etq}_{topo}_seed{seed}"
     edir = os.path.join(EXP, nombre)
     bridge = os.path.join(edir, "bridge")
     os.makedirs(bridge, exist_ok=True)
 
     cfg = build_cfg({"forma": forma, "topologia": topo, "caja": list(caja),
                      "paso": list(paso), "grosor": list(grosor), "bridge_dir": bridge,
-                     "ruta_malla": ruta_malla})
+                     "ruta_malla": ruta_malla, "lados": lados})
 
     algorithm = NSGA2(pop_size=pop, n_offsprings=noff, sampling=FloatRandomSampling(),
                       crossover=SBX(prob=0.9, eta=15), mutation=PM(eta=20), eliminate_duplicates=True)
@@ -131,7 +133,7 @@ def correr(fase, forma, topo, seed=1, pop=14, gen=7, noff=7,
         "id_experimento": nombre,
         "fecha_utc": datetime.datetime.utcnow().isoformat() + "Z",
         "rfc": "RFC-002", "fase": fase,
-        "config": {"forma_macro": forma, "topologia": topo, "caja_mm": list(caja),
+        "config": {"forma_macro": forma, "topologia": topo, "lados_prisma": lados, "caja_mm": list(caja),
                    "voxel_print_mm": cfg["voxel_print"],
                    "rangos": {"radioExt": cfg["radioExt"], "radioInt": cfg["radioInt"],
                               "paso": list(paso), "grosor": list(grosor)}},

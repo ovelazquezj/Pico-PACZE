@@ -27,6 +27,7 @@ reference). `README.md` and the licenses stay at the root.
 | `requirements/PROMPT_EQUIPO_CLAUDE_CODE.md` | Orchestration prompt used to drive the build. |
 | `documents/Runbook_entorno_Windows11_PicoGK.md` | Environment runbook: install, run, visualize, 3D-printability validation (Windows 11). |
 | `documents/QUICKSTART_nuevo_objeto.md` | Quick recipes to generate a protector for a new object/shape. |
+| `documents/COMPARACION_figuras.md` | Side-by-side comparison of the macro shapes: Pareto front (mass vs stiffness, hypervolume, dominance) + exact-volume table — the document to evaluate which shape wins where. |
 | `documents/INTEGRACION.md` | How the generated C# integrates and builds; acceptance-checklist status. |
 | `documents/firmas_verificadas.md` | Verified PicoGK API signatures (against `leap71/PicoGK`). |
 | `documents/Documento_didactico_diseno_evolutivo.md` | Teaching companion to the RFCs (the *why* and *what*). |
