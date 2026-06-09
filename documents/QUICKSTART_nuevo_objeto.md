@@ -5,6 +5,10 @@ dimensiones o para tu propio objeto. Todo produce un **STL**. Para el contexto
 completo ver el `requirements/SRS_protector_picogk.md` (contrato), `INTEGRACION.md` (build) y
 `../optim/README.md` (optimización).
 
+> ¿Solo quieres ver formas ya listas? La carpeta `../examples/` trae recetas
+> reproducibles (caja, cilindro, esfera y prismas de 3/5/6/8 lados) con el comando
+> exacto para regenerar cada STL — ver `../examples/README.md`.
+
 ## 0. Prerrequisitos (una sola vez)
 
 - **.NET SDK** (cualquier 8/9/10) — el runtime nativo de PicoGK llega por NuGet
@@ -23,10 +27,10 @@ completo ver el `requirements/SRS_protector_picogk.md` (contrato), `INTEGRACION.
 
 ---
 
-## Receta 1 — Protector de forma analítica (caja, cilindro o esfera)
+## Receta 1 — Protector de forma analítica (caja, cilindro, esfera o prisma)
 
 La más rápida. Edita un `params.json` con tus dimensiones y `FormaMacro` =
-`caja` | `cilindro` | `esfera`:
+`caja` | `cilindro` | `esfera` | `prisma`:
 
 ```json
 {
@@ -40,7 +44,8 @@ La más rápida. Edita un `params.json` con tus dimensiones y `FormaMacro` =
   "DiametroBoquilla": 0.4,
   "ExportarStl": true,
   "Topologia": "ortogonal",
-  "FormaMacro": "caja"
+  "FormaMacro": "caja",
+  "LadosPrisma": 6
 }
 ```
 Genera el STL (abre/cierra el viewer una vez):
@@ -50,6 +55,10 @@ dotnet "$APP" generate mi_params.json carpeta_salida
 ```
 - `Topologia`: `ortogonal` | `diag_cara` | `diag_cuerpo` | `octet` (más densa = más rígida y pesada).
 - Para `cilindro`/`esfera`, el objeto se centra en `DimensionesCaja` (radio = min(X,Y)/2 ó min(X,Y,Z)/2).
+- **`prisma`** = sección poligonal regular de **N lados** extruida en Z (generaliza el cilindro,
+  con cara plana abajo). Pon `FormaMacro: "prisma"` y `LadosPrisma`: `3`=triángulo, `5`=pentágono,
+  `6`=hexágono, `8`=octágono… El polígono se inscribe en `min(X,Y)` y la banda completa se ajusta
+  al dominio sin recortar esquinas (`LadosPrisma` se ignora con las demás formas).
 
 ---
 

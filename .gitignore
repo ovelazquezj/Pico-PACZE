@@ -8,6 +8,9 @@ PicoGK-PicoGK-v2.2.0.zip
 # Mallas generadas (grandes y regenerables) — se reconstruyen con el generador
 *.stl
 
+# Carpeta de salida de ejemplos (STL + reportes regenerables); las recetas viven en examples/
+salidas_prismas/
+
 # Estado del viewer GLFW / logs
 imgui.ini
 *.log

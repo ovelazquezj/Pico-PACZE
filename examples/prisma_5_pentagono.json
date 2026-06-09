@@ -1,0 +1,14 @@
+{
+  "id": "prisma_pentagono_5",
+  "RadioVigaExterior": 1.5,
+  "RadioVigaInterior": 3.0,
+  "PasoCelda": 8.0,
+  "GrosorProtector": 10.0,
+  "ResolucionVoxel": 0.5,
+  "DimensionesCaja": [60, 60, 40],
+  "DiametroBoquilla": 0.4,
+  "ExportarStl": true,
+  "Topologia": "ortogonal",
+  "FormaMacro": "prisma",
+  "LadosPrisma": 5
+}

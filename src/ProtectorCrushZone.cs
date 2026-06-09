@@ -40,7 +40,8 @@ public static class ProtectorCrushZone
         public float   fDiametroBoquilla;    // mm  - A.2 - diametro de boquilla de la impresora
         public bool    bIncluirDiagonales;   // conectividad diagonal opcional (SRS F3, "opcional")
         public string  strTopologia;         // RFC-002: ortogonal|diag_cara|diag_cuerpo|octet
-        public string  strFormaMacro;        // RFC-002: caja|cilindro|esfera
+        public string  strFormaMacro;        // RFC-002: caja|cilindro|esfera|prisma
+        public int     nLadosPrisma;         // RFC-002 (prisma): N lados de la seccion (3=triangulo, 5=pentagono, 6=hexagono...)
     }
 
     /// <summary>Configuracion por defecto. Satisface todas las invariantes (G2,G3,G12).</summary>
@@ -57,7 +58,8 @@ public static class ProtectorCrushZone
         fDiametroBoquilla  = 0.4f,
         bIncluirDiagonales = false,
         strTopologia       = "ortogonal",   // RFC-002
-        strFormaMacro      = "caja"          // RFC-002
+        strFormaMacro      = "caja",         // RFC-002
+        nLadosPrisma       = 6               // RFC-002 (solo aplica si strFormaMacro=prisma)
     };
 
     /// <summary>
@@ -85,7 +87,8 @@ public static class ProtectorCrushZone
         fDiametroBoquilla  = 0.4f,
         bIncluirDiagonales = false,
         strTopologia       = "ortogonal",
-        strFormaMacro      = "caja"
+        strFormaMacro      = "caja",
+        nLadosPrisma       = 6
     };
 
     // -----------------------------------------------------------------------
@@ -298,9 +301,60 @@ public static class ProtectorCrushZone
                 float d = MathF.Min((R + g - r) / g, MathF.Min((p.Z - extMin.Z) / g, (extMax.Z - p.Z) / g));
                 return System.Math.Clamp(d, 0f, 1f);
             }
+            case "prisma":
+            {
+                PrismaCavidad(P, cavMin, cavMax, out float cx, out float cy, out float aCav, out int n);
+                float sdOuter = PrismaDistFirmada(p, cx, cy, aCav + g, n);   // dist perpendicular a la cara externa (>0 dentro)
+                float d = MathF.Min(sdOuter / g, MathF.Min((p.Z - extMin.Z) / g, (extMax.Z - p.Z) / g));
+                return System.Math.Clamp(d, 0f, 1f);
+            }
             default:
                 return Profundidad(p, extMin, extMax, g);
         }
+    }
+
+    // -----------------------------------------------------------------------
+    //  RFC-002 (prisma): seccion poligonal regular de N lados, extruida en Z.
+    //  Generaliza el cilindro (N -> infinito). El eje del prisma es Z; las "tapas"
+    //  cierran arriba/abajo igual que el cilindro. Solo C# puro (sin API de PicoGK).
+    // -----------------------------------------------------------------------
+
+    /// <summary>
+    /// Geometria de la cavidad poligonal centrada en la huella XY. Calcula la apotema
+    /// de la cavidad de modo que el borde EXTERNO de la banda (apotema + grosor) quepa
+    /// dentro del grid SIN recortar las esquinas del poligono (las esquinas del prisma
+    /// sobresalen de su apotema, a diferencia del cilindro).
+    /// </summary>
+    private static void PrismaCavidad(in Parametros P, in Vector3 cavMin, in Vector3 cavMax,
+                                      out float cx, out float cy, out float fApotemaCav, out int nLados)
+    {
+        nLados = P.nLadosPrisma < 3 ? 6 : P.nLadosPrisma;   // < 3 no es poligono => hexagono por defecto
+        cx = (cavMin.X + cavMax.X) * 0.5f;
+        cy = (cavMin.Y + cavMax.Y) * 0.5f;
+        float fSemiMin = MathF.Min(cavMax.X - cavMin.X, cavMax.Y - cavMin.Y) * 0.5f;  // semi-huella menor
+        float g = P.fGrosorProtector;
+        float fCos = MathF.Cos(MathF.PI / nLados);          // apotema/circunradio del poligono regular
+        // (apotema_cav + g) = circunradio_externo * cos; circunradio_externo = fSemiMin + g (toca el grid)
+        fApotemaCav = MathF.Max((fSemiMin + g) * fCos - g, 0.1f);
+    }
+
+    /// <summary>
+    /// Distancia perpendicular CON SIGNO (positiva = dentro) del punto a la cara mas
+    /// cercana de un poligono regular de N lados, apotema <paramref name="fApotema"/>,
+    /// centro (cx,cy), con una cara plana abajo (normal hacia -Y). El poligono es la
+    /// interseccion de N semiplanos: dentro <=> max_k (p-c)·n_k &lt;= apotema.
+    /// </summary>
+    private static float PrismaDistFirmada(in Vector3 p, float cx, float cy, float fApotema, int nLados)
+    {
+        float dx = p.X - cx, dy = p.Y - cy;
+        float fMaxDot = float.NegativeInfinity;
+        for (int kf = 0; kf < nLados; kf++)
+        {
+            float fAng = -MathF.PI / 2f + MathF.Tau * kf / nLados;   // normal exterior de la cara kf
+            float fDot = dx * MathF.Cos(fAng) + dy * MathF.Sin(fAng);
+            if (fDot > fMaxDot) fMaxDot = fDot;
+        }
+        return fApotema - fMaxDot;   // > 0 dentro; magnitud = profundidad perpendicular a la cara mas cercana
     }
 
     // -----------------------------------------------------------------------
@@ -333,6 +387,14 @@ public static class ProtectorCrushZone
                 float fR = MathF.Min(MathF.Min(cavMax.X - cavMin.X, cavMax.Y - cavMin.Y), cavMax.Z - cavMin.Z) * 0.5f;
                 float fd = (p - c).Length();
                 return fd <= fR + P.fGrosorProtector && fd > fR;
+            }
+            case "prisma":
+            {
+                PrismaCavidad(P, cavMin, cavMax, out float cx, out float cy, out float aCav, out int n);
+                float sd = PrismaDistFirmada(p, cx, cy, aCav, n);                                        // >0 dentro de la cavidad
+                bool inOuter = PrismaDistFirmada(p, cx, cy, aCav + P.fGrosorProtector, n) >= 0f;         // tapas en Z = todo el grid
+                bool inInner = sd > 0f && p.Z > cavMin.Z && p.Z < cavMax.Z;
+                return inOuter && !inInner;
             }
             default: // caja
             {

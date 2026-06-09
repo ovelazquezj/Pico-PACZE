@@ -42,7 +42,8 @@ public static class ProtectorGenerador
         public float DiametroBoquilla { get; set; } = 0.4f;
         public bool ExportarStl { get; set; } = false;        // true solo para finalistas
         public string Topologia { get; set; } = "ortogonal";  // RFC-002
-        public string FormaMacro { get; set; } = "caja";       // RFC-002
+        public string FormaMacro { get; set; } = "caja";       // RFC-002: caja|cilindro|esfera|prisma|malla
+        public int LadosPrisma { get; set; } = 6;              // RFC-002: N lados si FormaMacro=prisma (3,5,6,8...)
         public string RutaMallaMacro { get; set; } = "";        // RFC-002: STL del objeto si FormaMacro=malla
     }
 
@@ -67,7 +68,8 @@ public static class ProtectorGenerador
         fDiametroBoquilla  = dto.DiametroBoquilla,
         bIncluirDiagonales = false,
         strTopologia       = dto.Topologia,
-        strFormaMacro      = dto.FormaMacro
+        strFormaMacro      = dto.FormaMacro,
+        nLadosPrisma       = dto.LadosPrisma
     };
 
     // ---------------------------------------------------------------------

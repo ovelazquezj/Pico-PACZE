@@ -33,6 +33,7 @@ reference). `README.md` and the licenses stay at the root.
 | `src/` | C# generator: `ProtectorCrushZone` (geometry) + `ProtectorGenerador` (JSON bridge). |
 | `ProtectorApp/` | Runnable .NET project (references `PicoGK 2.2.0` via NuGet). |
 | `optim/` | Python optimization layer (pymoo NSGA-II + PyNite); see `optim/README.md`. |
+| `examples/` | Reproducible shape recipes (box, cylinder, sphere, N-gon prisms) — JSON configs + `examples/README.md` with one-line generate commands. STLs are not versioned. |
 
 ## Technical summary
 
@@ -55,7 +56,8 @@ For setup and printing, read the runbook.
 ## Code and optimization layer
 
 - **Generator (C# / PicoGK):** `src/ProtectorCrushZone.cs` builds the beam-lattice
-  protector — box, cylinder, sphere or **arbitrary mesh** — with a continuous
+  protector — box, cylinder, sphere, **regular N-gon prism** (triangle, pentagon,
+  hexagon…) or **arbitrary mesh** — with a continuous
   stiffness gradient and selectable lattice topology; `src/ProtectorGenerador.cs` is
   the JSON bridge. Runnable via `ProtectorApp/` (`dotnet run -c Release`). Output: STL.
 - **Optimization layer (Python / `optim/`):** NSGA-II (pymoo) + a linear frame-FEM
