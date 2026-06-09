@@ -65,7 +65,11 @@ For setup and printing, read the runbook.
   adds lattice topologies (orthogonal / face-diagonal / BCC / octet) and macro shapes,
   leaving an **immutable, reproducible evidence package per experiment**. The FEM proxy
   ranks relative stiffness; it does **not** predict impact collapse (see RFC-001 §5).
-- **Quick start:** to generate a protector for a new object, read
+- **Examples gallery:** ready-made, reproducible shape recipes (box, cylinder,
+  sphere and N-gon prisms — triangle, pentagon, hexagon, octagon) live in
+  **`examples/`**, each a `params.json` with the one-line command to regenerate its
+  STL. Start there to see the shapes; see `examples/README.md`.
+- **Quick start:** to generate a protector for a new object or shape, read
   `documents/QUICKSTART_nuevo_objeto.md`.
 
 > Build artifacts (`bin/`, `obj/`), generated meshes (`*.stl`) and the PicoGK source
