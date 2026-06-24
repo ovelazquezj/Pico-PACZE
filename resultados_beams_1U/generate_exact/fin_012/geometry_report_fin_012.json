@@ -1,0 +1,9 @@
+{
+  "id": "fin_012",
+  "ok": true,
+  "volumen_mm3": 510916.56,
+  "n_nodos": 1206,
+  "n_beams": 2877,
+  "ruta_stl": null,
+  "ruta_grafo": "optim\\..\\resultados_beams_1U\\generate_exact\\fin_012\\lattice_graph_fin_012.json"
+}

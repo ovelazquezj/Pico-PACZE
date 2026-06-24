@@ -98,6 +98,53 @@ slicer/impresión. Para reducirlo: subir `fPasoCelda` (menos vigas), subir
 `fRadioVigaExterior` (permite `fResolucionVoxel` mayor por G3) o reducir el dominio.
 La SRS ya advierte este costo (FUNCIÓN 3).
 
+## Estado del checklist SRS-2 §9 (generador unificado beams + gyroide)
+
+Iteración gyroide (ruta B, SRS-2). Todos **PASS** salvo lo anotado.
+
+| Item SRS-2 §9 | Estado | Evidencia |
+|---|---|---|
+| REGRESIÓN: entrada SRS-1 por ruta A da el MISMO STL | ✅ PASS | Ruta A intacta, **byte-idéntica** (regresión verificada); el selector no toca la ruta A. |
+| `TipoGeometria` enruta a A o B | ✅ PASS | `ProtectorGenerador` enruta a `ProtectorGyroide` si `tpms_gyroid`; CLI `gyroide`. |
+| Ruta B: gyroide manifold con gradiente de espesor CONTINUO | ✅ PASS | `ImplicitGyroidGraded : IImplicit`, `RenderImplicit` una vez; booleanas OpenVDB → manifold. |
+| Ruta B: gradiente RADIAL (envuelve 6 caras) | ✅ PASS | Profundidad = SDF de caja a la cavidad / grosor; no unidireccional. |
+| La cavidad aloja el CubeSat (100×100×113.5 mm) | ✅ PASS | Cáscara = caja exterior menos cavidad (`BoolSubtract`). |
+| Ambas rutas: STL + `geometry_report.json` con volumen | ✅ PASS | `volumen_mm3` + `ms_render` en el report. |
+| Ruta A exporta `lattice_graph`; ruta B exporta malla de volumen | ✅ PASS | A → `lattice_graph.json`; B → `volume_grid.json` (rejilla hex de ocupación). |
+| Imprimibilidad por ruta (radio o espesor vs boquilla) | ✅ PASS | A: G2/G3/G12; B: `EspesorParedExterior ≥ boquilla` y `≥ 3·voxel`. |
+| Tiempo de render reportado para ambas rutas | ✅ PASS | A modo grafo: `ms_grafo` + `volumen_mm3_analitico`; B: `ms_render`. |
+
+## Estado del checklist RFC-001 rev2 §8 (evaluador dual + calibración)
+
+| Item RFC rev2 §8 | Estado | Evidencia |
+|---|---|---|
+| Entorno conda 'protector-opt' (no base) | ✅ PASS | `environment.yml` + sfepy/meshio por conda-forge. |
+| pymoo, Pynite, sfepy, meshio importan | ✅ PASS | sfepy 2026.1 + meshio (conda-forge). |
+| CALIBRACIÓN: las 3 herramientas corren (incl. render) | ✅ PASS | `calib_sonda.py` (deformada PNG), `calib_barrido.py`, `calib_validacion.py`. |
+| Router por `TipoGeometria`: beams→PyNite, gyroide→SfePy | ✅ PASS | `evaluator_dual.py`. |
+| SfePy recibe malla de VOLUMEN (no STL) | ✅ PASS | `volume_grid.json` → malla hex vía meshio (`evaluator_gyroide.py`). |
+| `F_eq` desde la cadena §3, configurable | ✅ PASS | `impact_load.py` (ver nota D3 abajo). |
+| FEM multi-orientación, peor caso | ✅ PASS | 6 caras ortogonales; `f2 = max` desplazamiento. |
+| Restricciones (gradiente, imprimibilidad, cavidad) como G | ✅ PASS | `problem_gyroide.py` G0/G1/G2. |
+| Bucle headless con frente NO vacío por ruta | ✅ PASS | `run_gyroide.py`: frente no vacío; costo ~11.5 s/ciclo. |
+| Frente guardado y graficado | ✅ PASS | `frente_pareto_gyroide.{csv,png}` + `meta_gyroide.json`. |
+| Limitación del proxy (§3.3) documentada en la salida | ✅ PASS | `detalle['limitacion']` + `meta.limitacion_proxy`. |
+| Reproducibilidad seed → frente | ✅ PASS | `repro_gyroide.py` (cadena dotnet+SfePy). |
+| Validación analítica (§5.3) dentro de tolerancia (ambos solvers) | ✅ PASS | viga voladizo δ=8.889 mm: PyNite 0.0 %, SfePy ν=0.30 3.5 %, ν=0.48 15 %. |
+
+### Notas y caveats (declarados, no ocultos)
+
+- **D3 — ERRATUM RFC §3.1 (nota, sin editar el RFC):** con los insumos dados
+  (m=1.33, D_p=0.97, Cd=0.75, ρ=1.013) la fórmula da **v=6.82 m/s y Ec=30.9 J**, no
+  v≈6.0 / Ec≈23.9 (que requeriría ρ≈1.308). El código (`impact_load.py`) aplica la
+  fórmula correcta; los defaults están marcados **"a calibrar"**. El RFC es contrato
+  y no se modifica.
+- **Locking volumétrico (SfePy Q1 hex, ν≈0.48):** subestima el desplazamiento ~15 %
+  con malla gruesa. Es **sistemático** → no altera el ranking relativo de diseños.
+  Documentado en `fea_sfepy.py` / `calib_validacion.py`.
+- **Costo:** la ruta gyroide (render PicoGK + SfePy multi-orientación, ~11.5 s/ciclo)
+  es mucho más cara que el modo grafo de beams (<1 ms). No asumir paridad.
+
 ## Discrepancias SRS ↔ API actual (todas NO bloqueantes)
 
 1. **Nombres de archivo:** la SRS §0 cita los nombres planos antiguos

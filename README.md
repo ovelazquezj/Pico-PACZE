@@ -5,10 +5,17 @@ protective structure for an enclosure, featuring **programmed asymmetric
 deformation zones** (selective collapsibility) for 3D printing in TPU.
 
 The outer region absorbs impact by collapsing locally (low stiffness), while
-the inner region remains rigid (high stiffness). The stiffness gradient is
-achieved through a beam lattice whose beam radius varies continuously with
-spatial depth, generated with the [PicoGK](https://github.com/leap71/PicoGK)
-geometry kernel in C#.
+the inner region remains rigid (high stiffness). Two geometry families produce
+this stiffness gradient under a **unified selector** (`TipoGeometria`):
+
+- **`lattice_beams`** — a beam lattice whose beam radius varies continuously
+  with spatial depth (the original SRS-1 path).
+- **`tpms_gyroid`** — a TPMS gyroid implicit surface whose wall thickness grows
+  toward the inner cavity via a **radial enveloping gradient** (SRS-2).
+
+Both are generated with the [PicoGK](https://github.com/leap71/PicoGK) geometry
+kernel in C#. The driving use case is a **1U CubeSat protective shell** for a
+parachute descent from a balloon (see SRS-2 / RFC-001 rev2).
 
 ## What's in this repository
 
@@ -21,17 +28,20 @@ reference). `README.md` and the licenses stay at the root.
 | `README.md` | This file. |
 | `LICENSE` | MIT License — applies to source code. |
 | `LICENSE-CONTENT.md` | CC BY 4.0 — applies to content and documentation. |
-| `requirements/SRS_protector_picogk.md` | Software Requirements Specification (the contract): verified API signatures, input schema, algorithmic flow, guardrails, acceptance checklist. |
+| `requirements/SRS_protector_picogk.md` | SRS-1 (the contract): verified API signatures, input schema, algorithmic flow, guardrails, acceptance checklist (beam lattice). |
+| `requirements/SRS-2_generador_unificado.md` | SRS-2 (contract): unified generator — beam lattice + TPMS gyroid with radial enveloping gradient under one `TipoGeometria` selector. |
 | `requirements/RFC-001_optimizacion_evolutiva.md` | RFC: evolutionary multi-objective optimization (NSGA-II) layer. |
+| `requirements/RFC-001_rev2_optimizacion_dual.md` | RFC-001 rev 2 (contract): dual evaluator (PyNite for beams \| SfePy for gyroid), equivalent quasi-static impact load, calibration mode. |
 | `requirements/RFC-002_exploracion_formas.md` | RFC: shape exploration (lattice topologies + macro forms). |
 | `requirements/PROMPT_EQUIPO_CLAUDE_CODE.md` | Orchestration prompt used to drive the build. |
+| `requirements/PROMPT_EQUIPO_CLAUDE_CODE_v2.md` | Orchestration prompt (v2) for the gyroid + dual-evaluator iteration. |
 | `documents/Runbook_entorno_Windows11_PicoGK.md` | Environment runbook: install, run, visualize, 3D-printability validation (Windows 11). |
 | `documents/QUICKSTART_nuevo_objeto.md` | Quick recipes to generate a protector for a new object/shape. |
 | `documents/COMPARACION_figuras.md` | Side-by-side comparison of the macro shapes: Pareto front (mass vs stiffness, hypervolume, dominance) + exact-volume table — the document to evaluate which shape wins where. |
 | `documents/INTEGRACION.md` | How the generated C# integrates and builds; acceptance-checklist status. |
 | `documents/firmas_verificadas.md` | Verified PicoGK API signatures (against `leap71/PicoGK`). |
 | `documents/Documento_didactico_diseno_evolutivo.md` | Teaching companion to the RFCs (the *why* and *what*). |
-| `src/` | C# generator: `ProtectorCrushZone` (geometry) + `ProtectorGenerador` (JSON bridge). |
+| `src/` | C# generator: `ProtectorCrushZone` (beam geometry) + `ProtectorGyroide` (`ImplicitGyroidGraded` TPMS path) + `ProtectorGenerador` (JSON bridge + unified `TipoGeometria` selector). |
 | `ProtectorApp/` | Runnable .NET project (references `PicoGK 2.2.0` via NuGet). |
 | `optim/` | Python optimization layer (pymoo NSGA-II + PyNite); see `optim/README.md`. |
 | `examples/` | Reproducible shape recipes (box, cylinder, sphere, N-gon prisms) — JSON configs + `examples/README.md` with one-line generate commands. STLs are not versioned. |
@@ -39,33 +49,65 @@ reference). `README.md` and the licenses stay at the root.
 ## Technical summary
 
 - **Kernel:** PicoGK (C# wrapper over a native C++ / OpenVDB core).
-- **Mechanism:** Beam lattice with variable beam radius (`Lattice.AddBeam`),
-  not implicit gyroids.
-- **Gradient:** Beam radius interpolated linearly from `RadioVigaExterior`
-  (outer, collapsible) to `RadioVigaInterior` (inner, rigid) as a function of
-  perpendicular depth within the protective band.
+- **Two geometry paths under one selector (`TipoGeometria`):**
+  - **`lattice_beams` (path A, SRS-1):** beam lattice with variable beam radius
+    (`Lattice.AddBeam`). Radius is interpolated linearly from `RadioVigaExterior`
+    (outer, collapsible) to `RadioVigaInterior` (inner, rigid) along the
+    perpendicular depth within the protective band. **Byte-identical** to the
+    original SRS-1 output (verified regression).
+  - **`tpms_gyroid` (path B, SRS-2):** a gyroid TPMS implicit surface rendered
+    via the `ImplicitGyroidGraded : IImplicit` class (`src/ProtectorGyroide.cs`,
+    `RenderImplicit`). Wall thickness follows a **radial enveloping gradient**:
+    it grows from `EspesorParedExterior` (outer surface, collapsible) to
+    `EspesorParedInterior` (cavity wall, rigid), with depth measured as the SDF
+    distance to the CubeSat cavity box (wraps all six faces, not one plane). The
+    gyroid equation is transcribed from the LEAP71 LatticeLibrary reference (no
+    NuGet dependency — no such package exists).
 - **Boolean consolidation:** Native PicoGK boolean operations on voxel
   level-sets, which guarantee a manifold (watertight) result.
-- **Output:** STL file via `Mesh.SaveToStlFile`. (PicoGK has no verified
-  native 3MF export; convert in your slicer if 3MF is required.)
+- **Output:** STL file via `Mesh.SaveToStlFile`, plus `geometry_report.json`
+  with `volumen_mm3` and render time. Path A also exports `lattice_graph.json`
+  (nodes + beams + radii); path B also exports a `volume_grid.json` hex-occupancy
+  grid for volume FEA. (PicoGK has no verified native 3MF export; convert in your
+  slicer if 3MF is required.)
+- **Dual stiffness evaluator (RFC-001 rev2):** the optimizer routes by
+  `TipoGeometria` — beams → **PyNite** (frame-FEM), gyroid → **SfePy** (voxel-based
+  volume FEA). Load = equivalent quasi-static impact `F_eq = Ec/s` from the CubeSat
+  parachute-descent chain, evaluated worst-case over impact orientations.
 - **Supported platform:** Windows 64-bit (and macOS on Apple Silicon).
   Linux/WSL is not officially supported.
 
-For full requirements, variable schemas, and code guardrails, read the SRS.
+> **Scope caveat (read this):** the linear quasi-static proxy **ranks** designs by
+> relative stiffness; it does **not** predict the real impact deceleration (g) the
+> CubeSat experiences — that requires Level-2 non-linear dynamic FEA or a physical
+> drop test (RFC-001 rev2 §3.3).
+
+For full requirements, variable schemas, and code guardrails, read SRS-1 and SRS-2.
 For setup and printing, read the runbook.
 
 ## Code and optimization layer
 
 - **Generator (C# / PicoGK):** `src/ProtectorCrushZone.cs` builds the beam-lattice
   protector — box, cylinder, sphere, **regular N-gon prism** (triangle, pentagon,
-  hexagon…) or **arbitrary mesh** — with a continuous
-  stiffness gradient and selectable lattice topology; `src/ProtectorGenerador.cs` is
-  the JSON bridge. Runnable via `ProtectorApp/` (`dotnet run -c Release`). Output: STL.
-- **Optimization layer (Python / `optim/`):** NSGA-II (pymoo) + a linear frame-FEM
-  proxy (PyNite) search the material-vs-stiffness **Pareto front** (RFC-001). RFC-002
-  adds lattice topologies (orthogonal / face-diagonal / BCC / octet) and macro shapes,
-  leaving an **immutable, reproducible evidence package per experiment**. The FEM proxy
-  ranks relative stiffness; it does **not** predict impact collapse (see RFC-001 §5).
+  hexagon…) or **arbitrary mesh** — with a continuous stiffness gradient and
+  selectable lattice topology. `src/ProtectorGyroide.cs` adds the **TPMS gyroid**
+  path (`ImplicitGyroidGraded`, radial graded wall). `src/ProtectorGenerador.cs` is
+  the JSON bridge and routes by `TipoGeometria`. Runnable via `ProtectorApp/`
+  (`dotnet run -c Release`). Generate a gyroid with:
+  `dotnet run -c Release -- gyroide <params.json> <out_dir>` (writes STL +
+  `geometry_report` + `volume_grid`). Output: STL.
+- **Optimization layer (Python / `optim/`):** NSGA-II (pymoo) searches the
+  material-vs-stiffness **Pareto front** for either path. Stiffness is scored by a
+  **dual evaluator** that routes on `TipoGeometria`: a linear frame-FEM proxy
+  (**PyNite**) for beams, and a voxel-based volume FEA (**SfePy**) for the gyroid
+  (RFC-001 rev2). The load is the equivalent quasi-static CubeSat impact, evaluated
+  worst-case over impact orientations; a **calibration mode** (probe / sweep /
+  analytical validation) is provided to fix the load before optimizing. The gyroid
+  loop runs headless via `optim/run_gyroide.py` (measured ~11.5 s/cycle vs <1 ms for
+  the beam graph mode). RFC-002 adds lattice topologies (orthogonal / face-diagonal /
+  BCC / octet) and macro shapes, leaving an **immutable, reproducible evidence
+  package per experiment**. The FEM proxy ranks relative stiffness; it does **not**
+  predict impact collapse (see RFC-001 rev2 §3.3). See `optim/README.md`.
 - **Examples gallery:** ready-made, reproducible shape recipes (box, cylinder,
   sphere and N-gon prisms — triangle, pentagon, hexagon, octagon) live in
   **`examples/`**, each a `params.json` with the one-line command to regenerate its

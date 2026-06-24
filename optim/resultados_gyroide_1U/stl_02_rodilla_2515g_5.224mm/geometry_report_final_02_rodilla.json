@@ -1,0 +1,10 @@
+{
+  "id": "final_02_rodilla",
+  "TipoGeometria": "tpms_gyroid",
+  "ok": true,
+  "volumen_mm3": 2096092.2,
+  "ruta_stl": "optim\\resultados_gyroide_1U\\stl_02_rodilla_2515g_5.224mm\\final_02_rodilla.stl",
+  "ruta_volume_grid": "optim\\resultados_gyroide_1U\\stl_02_rodilla_2515g_5.224mm\\volume_grid_final_02_rodilla.json",
+  "n_celdas_volumen": 4514,
+  "ms_render": 765
+}

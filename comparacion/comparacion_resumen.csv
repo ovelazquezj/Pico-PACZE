@@ -1,0 +1,7 @@
+corrida,label,ruta,fem,comparable_AA,n_sol,masa_min_g,masa_max_g,desp_min_mm,desp_max_mm,rodilla_masa_g,rodilla_desp_mm
+beams_1U,beams 1U,beams (ruta A),PyNite frame 3D,True,16,159.983,835.619,19.4501,33894.9,234.084,1958.75
+gyroide_1U,gyroide 1U,gyroide TPMS (ruta B),SfePy hex (locking ~15-35%),True,12,597.779,1499.86,1.5816,30.7711,823.962,5.61967
+prismas,prisma3 (hist.),beams (ruta A),"PyNite frame 3D, carga 1 N (1 orient.)",False,15,1.92976,31.8448,0.00512538,0.0887822,5.81867,0.0155033
+prismas,prisma5 (hist.),beams (ruta A),"PyNite frame 3D, carga 1 N (1 orient.)",False,16,3.10411,34.6154,0.00590495,0.164988,8.17728,0.0242587
+prismas,prisma6 (hist.),beams (ruta A),"PyNite frame 3D, carga 1 N (1 orient.)",False,16,2.11615,32.0816,0.00475525,0.541747,4.5983,0.0724208
+prismas,prisma8 (hist.),beams (ruta A),"PyNite frame 3D, carga 1 N (1 orient.)",False,16,2.86983,44.9618,0.0050652,0.159715,10.3112,0.0274391

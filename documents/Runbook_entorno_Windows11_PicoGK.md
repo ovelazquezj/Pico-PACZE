@@ -106,10 +106,72 @@ Checklist en slicer (Cura / PrusaSlicer / Bambu Studio):
 
 ---
 
+## 5b. Ruta gyroide (TPMS) y capa de optimización dual
+
+Esta sección cubre la ruta B (gyroide, SRS-2) y el evaluador dual (RFC-001 rev2).
+El generador C# es el mismo `ProtectorApp/`; la capa Python vive en `optim/` (ver
+`optim/README.md` para el detalle).
+
+### 5b.1 Entorno Python (conda, NUNCA en base)
+
+El evaluador dual usa **SfePy** (FEA de volumen para el gyroide) y **meshio**
+(construcción de la malla hexaédrica). En Windows ambos se instalan por
+**conda-forge** (binarios robustos; `sfepy` por pip a veces falla al compilar):
+
+```powershell
+conda env create -f optim/environment.yml   # trae sfepy + meshio (conda-forge)
+conda activate protector-opt                 # pymoo / PyNiteFEA / matplotlib por pip (en el yml)
+# Verificar que NO es base e importa todo:
+conda run -n protector-opt python -c "import sys,sfepy,meshio,pymoo; from Pynite import FEModel3D; print(sys.prefix)"
+```
+
+### 5b.2 Generar un gyroide (ruta B)
+
+El modo CLI `gyroide` renderiza el gyroide graduado y escribe STL +
+`geometry_report` + `volume_grid` (rejilla hex de ocupación para SfePy). Desde
+`ProtectorApp/`:
+
+```powershell
+dotnet run -c Release -- gyroide <params.json> <carpeta_salida>
+# -> <salida>/geometry_report_<id>.json + volume_grid_<id>.json (+ STL si ExportarStl)
+```
+
+`params.json` debe incluir `"TipoGeometria": "tpms_gyroid"`,
+`EspesorParedExterior < EspesorParedInterior`, `TamanoCeldaGyroid`,
+`PasoMallaVolumen` (paso de la rejilla hex para SfePy; NO es `ResolucionVoxel`) y la
+boquilla. Guardrails de la ruta B: `EspesorParedExterior ≥ DiametroBoquilla` y
+`ResolucionVoxel ≤ EspesorParedExterior/3`. **Aviso de costo:** renderizar TPMS
+muestrea todo el espacio 3D; es mucho más caro que beams (~11.5 s/ciclo medido).
+
+### 5b.3 Evaluador dual y calibración
+
+```powershell
+# Evaluar un diseño (enruta por TipoGeometria: beams->PyNite, gyroide->SfePy):
+conda run -n protector-opt python optim/evaluator_dual.py <geometry_report.json> [grosor_mm]
+
+# Calibración previa a optimizar (RFC §5):
+conda run -n protector-opt python optim/calib_validacion.py     # viga voladizo vs analítico
+conda run -n protector-opt python optim/calib_sonda.py <geometry_report.json> [grosor_mm]
+conda run -n protector-opt python optim/calib_barrido.py        # sensibilidad del ranking
+
+# Optimizar la ruta gyroide (headless, NSGA-II):
+$env:POP=4; $env:GEN=2; $env:SEED=1; conda run -n protector-opt python optim/run_gyroide.py
+# -> optim/resultados_gyroide/frente_pareto_gyroide.{csv,png} + meta_gyroide.json
+```
+
+> **Limitación central (no ocultar):** el proxy lineal cuasi-estático **ORDENA**
+> diseños por rigidez; **NO** predice los *g* reales del impacto (eso es Nivel 2:
+> FEA dinámico / ensayo de caída). Además, el hex Q1 de SfePy sufre *locking*
+> volumétrico para TPU casi-incompresible (ν≈0.48): subestima ~15 % el
+> desplazamiento con malla gruesa, pero es **sistemático** y no altera el ranking.
+
 ## 6. Problemas conocidos / troubleshooting
 
 - **`picogk.x.dll` no carga / DllNotFound**: target framework del proyecto no coincide con .NET instalado, o runtime no instalado vía installer oficial. Reinstalar runtime y alinear `.csproj`.
 - **Ventana del viewer no aparece**: ejecutando en modo headless, o entorno sin GUI (p.ej. WSL sin WSLg). En Windows 11 nativo no debería ocurrir.
 - **Malla vacía / excepción al exportar**: la lattice no generó geometría (radios < ~3 voxeles, o `BoolIntersect` dejó el campo vacío). Revisar `ResolucionVoxel <= RadioVigaExterior/3` (guardrail G3 del SRS).
 - **Vigas exteriores ausentes en el STL**: radio exterior demasiado pequeño frente a la resolución de voxel. Subir radio o bajar `ResolucionVoxel` (a costa de tiempo de render).
+- **`import sfepy` / `import meshio` falla**: el entorno no se creó por conda-forge. Recrear con `conda env create -f optim/environment.yml` (NO instalar `sfepy` por pip en Windows).
+- **Ruta gyroide muy lenta / parece colgada**: es esperado (render TPMS + SfePy multi-orientación, ~11.5 s/ciclo). Para demostradores usar caja pequeña y malla gruesa (`PasoMallaVolumen` grande), como en los defaults de `run_gyroide.py`.
+- **SfePy: error de shapes al resolver el gyroide**: la rejilla `volume_grid` está vacía o `PasoMallaVolumen` es demasiado grande para el dominio (no quedan celdas ocupadas). Bajar `PasoMallaVolumen` o subir el grosor.
 ```

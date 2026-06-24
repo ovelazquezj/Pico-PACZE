@@ -22,3 +22,15 @@ __pycache__/
 # Intercambio runtime del puente (efimero)
 optim/bridge/
 optim/experimentos/*/bridge/
+
+# Puentes / intermedios de las corridas 1U y de reproducibilidad (efimeros, regenerables)
+optim/bridge_*/
+optim/repro_bridge_*/
+comparacion/rigidez_work/
+
+# Mallas temporales SfePy (se reescriben en cada solve)
+*.vtk
+
+# Rejillas de ocupacion y grafos de lattice voluminosos (regenerables desde params + generador)
+volume_grid_*.json
+lattice_graph_*.json

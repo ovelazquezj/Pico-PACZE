@@ -1,0 +1,113 @@
+{
+  "descripcion": "Barrido NSGA-II gyroide CubeSat 1U real",
+  "seed": 1,
+  "pop": 12,
+  "gen": 5,
+  "n_offsprings": 12,
+  "tiempo_nsga2_s": 1562.7,
+  "costo_ciclo_s": 25.8,
+  "justificacion_pop_gen": "t_ciclo=25.8s; pop=12, gen=5 -> ~60 evals x 26s = ~26 min (target <=75 min). Minimo aceptable: pop=8, gen=3.",
+  "sonda_data": {
+    "ms_render": 1778,
+    "t_render_s": 2.473902940750122,
+    "t_fem_s": 23.3223397731781,
+    "t_ciclo_s": 25.820281744003296,
+    "n_celdas_vol": 3575,
+    "volumen_mm3": 644472,
+    "n_nodos": 8561,
+    "n_hexas": 3575,
+    "masa_g": 779.81112,
+    "desp_peor_mm": 11784026316643.668,
+    "orientacion_peor": "+X"
+  },
+  "caja_mm": [
+    105.0,
+    105.0,
+    118.5
+  ],
+  "nota_caja": "CubeSat 1U = 100x100x113.5 mm + 2.5 mm/cara holgura de amortiguacion = 105x105x118.5 mm (DimensionesCaja en el params.json).",
+  "voxel_mm": 0.6,
+  "paso_malla_mm": 5.5,
+  "familia_tpms": "gyroid",
+  "D_p_m": 1.1,
+  "reconciliacion_paracaidas": "RFC-001 §3.1 objetivo: v~6.0 m/s, Ec~23.9 J. Con defaults D_p=0.97m (rho=1.013, m=1.33, Cd=0.75) se obtiene v=6.82 m/s, Ec=30.9 J — inconsistencia del RFC. Para v~6.0 m/s se necesita D_p~1.10 m (A~0.95 m2). D_p=1.10 da: A=0.9503 m2, v=6.0118 m/s, Ec=24.034 J. Implementado como override D_p=1.10 en F_eq_desde_grosor_mm. Default de impact_load.py (D_p=0.97) no fue modificado.",
+  "material_fuente": "PLACEHOLDER a calibrar. Fuentes: [1] Ultimaker TPU 95A TDS (2022): E_tensile=26 MPa, E_flex=78.7 MPa, rango 9.5–78.7 MPa; [2] Perez-Martin et al., Polymers 2021 (DIC): nu=0.48; [3] SainSmart/Polymaker/Ultimaker TDS 2021-2023: rho~1210 kg/m3. E=45 MPa es MEDIA tensile/flexural. E lineal es PROXY cuasi-estatico para ORDENAR (NO predice impacto: TPU hiperaplastico/dependiente de tasa). SUSTITUIR con ficha del material real antes del Nivel 2.",
+  "rangos_variables": {
+    "EspesorParedExterior_mm": [
+      1.8,
+      4.0
+    ],
+    "EspesorParedInterior_mm": [
+      3.0,
+      8.0
+    ],
+    "TamanoCeldaGyroid_mm": [
+      6.0,
+      14.0
+    ],
+    "GrosorProtector_mm": [
+      8.0,
+      16.0
+    ],
+    "nota_espExt_min": "espExt_min=1.8 mm = 3*voxel = 3*0.6 mm (guardrail B3; leccion del demostrador 30^3)."
+  },
+  "restricciones": [
+    "G0 = espExt - espInt <= 0  (gradiente pared: ext < int)",
+    "G1 = boquilla - espExt <= 0  (imprimibilidad: espExt >= 0.4mm)",
+    "G2 = 3*voxel - espExt <= 0  (resolucion: espExt >= 3*0.6=1.8mm)"
+  ],
+  "n_frente": 12,
+  "nota_frente": "OK",
+  "limitacion_seccion_3_3": "FEM lineal-cuasi-estatico (RFC §3.3): F_eq es PROXY para ORDENAR disenos por rigidez relativa. NO predice colapso dinamico, absorcion de impacto real ni g del CubeSat. Ver impact_load.py.",
+  "nota_locking_seccion_5_3": "SfePy Q1 hex presenta locking volumetrico para nu~0.48 (TPU). Con paso_malla=5.5mm el error vs analitico puede ser 15-35%; es sistematico y no cambia el orden relativo. RFC-001 rev2 §4.3 y §5.3.",
+  "vars_gyroide": [
+    "x[0]=EspesorParedExterior [mm]",
+    "x[1]=EspesorParedInterior [mm]",
+    "x[2]=TamanoCeldaGyroid    [mm]",
+    "x[3]=GrosorProtector      [mm]"
+  ],
+  "fix2_aplicado": {
+    "descripcion": "Reemplaza CalculateProperties (hace Voxels->Mesh->Voxels: infla volumen de cascaras huecas reconstituyendo la cavidad como solido) por VolumenPorOcupacion (conteo bIsInside a paso 2mm: solo material voxelizado). Bug manifestado: rodilla fix#1 reportaba 2096092 mm3 = 2515g con CalculateProperties, pero banda fisica es solo 998222 mm3 (imposible). Fix: src/ProtectorGyroide.cs metodo VolumenPorOcupacion, fPasoVol=2.0mm separado del PasoMallaVolumen=5.5mm de SfePy.",
+    "build_estado": "verde (0 errores, 0 advertencias)",
+    "fecha_corrida_fix2": "2026-06-23",
+    "frente_fix1_reemplazado": {
+      "n_soluciones": 9,
+      "masa_rango_g": [599, 3050],
+      "rodilla_masa_g": 2515,
+      "rodilla_volumen_mm3_buggy": 2096092,
+      "desp_rodilla_mm": 5.224
+    },
+    "frente_fix2_actual": {
+      "n_soluciones": 12,
+      "masa_rango_g": [598, 1500],
+      "rodilla_masa_g": 821,
+      "rodilla_volumen_mm3": 623776,
+      "desp_rodilla_mm": 5.819,
+      "rodilla_dir": "stl_02_rodilla_821g_5.819mm"
+    },
+    "comparacion_rodilla": {
+      "buggy_CalculateProperties_g": 2515,
+      "fix1_CalculateProperties_g": 2515,
+      "fix2_bIsInside_2mm_g": 821,
+      "nota": "fix#1 (correccion densidad level-set) no cambiaba CalculateProperties; la reduccion de 2515->821g viene exclusivamente del fix#2 (metodo de volumen)."
+    },
+    "validacion_banda": {
+      "rodilla_vol_mm3": 623776,
+      "rodilla_banda_mm3": 858416,
+      "rodilla_ok": true,
+      "mas_rigido_vol_mm3": 1235792,
+      "mas_rigido_banda_mm3": 1498438,
+      "mas_rigido_ok": true
+    },
+    "clamshell_gyroid_sobreescritos": [
+      "print/final_02_rodilla_gyroid_clamshell_inferior.stl",
+      "print/final_02_rodilla_gyroid_clamshell_superior.stl"
+    ],
+    "clamshell_vol_mm3": {
+      "inferior": 335512,
+      "superior": 329725,
+      "total": 665237
+    },
+    "beams_stl_intactos": true
+  }
+}

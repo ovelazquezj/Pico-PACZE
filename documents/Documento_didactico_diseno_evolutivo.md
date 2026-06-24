@@ -172,6 +172,97 @@ Pero hay que ser precisos sobre su rol:
 Alfabetización crítica de IA: una herramienta poderosa para construir, no un oráculo
 en el que delegar el juicio. Esta distinción será central en su práctica profesional.
 
+## 8b. ¿Por qué pasamos de "cuadros" a geometría tipo coral? (TPMS)
+
+Si generan la estructura con una rejilla de vigas rectas sobre una cuadrícula,
+verán siempre lo mismo: barras y nodos esféricos, un patrón cúbico repetido. No es
+un defecto del software; es consecuencia directa de esa representación. El gradiente
+solo cambia el GROSOR de las barras, no su disposición, así que toda variante se
+parece.
+
+Las formas orgánicas —tipo coral o hueso— tienen nombre formal: **TPMS**
+(superficies mínimas triplemente periódicas; el *gyroide* es la más conocida). No es
+estética: hay ventaja mecánica medida. Frente a la lattice de barras, las TPMS
+presentan mayor rigidez y absorción de energía a igualdad de densidad, porque sus
+conexiones trabajan a cortante y torsión en lugar de concentrar esfuerzo en nodos
+rígidos que fallan de golpe. La conexión con el hueso es literal: las lattices
+gyroide imitan la morfología del hueso trabecular, y los diseños gyroide
+funcionalmente graduados mejoran la vida a fatiga frente a los uniformes.
+
+El precio honesto de esta mejora: evaluar una TPMS cuesta más. Una barra se modela
+con dos nodos; una superficie gyroide hay que muestrearla en todo el espacio 3D. Y
+el proxy de barras-y-nodos (frame-FEM) ya no sirve para el gyroide: se necesita un
+FEM de volumen, más caro por iteración. En ingeniería, "mejor" casi siempre viene
+con un costo que hay que reconocer, no esconder.
+
+Esto obliga a una decisión de arquitectura que vale la pena ver: el sistema ya no
+tiene UN evaluador, sino DOS, y un **selector** que elige según el tipo de
+geometría. Si el diseño es de barras, lo evalúa el frame-FEM (PyNite), barato, que
+lee la lista de nodos y vigas. Si es gyroide, lo evalúa un FEM de volumen (SfePy),
+que necesita una malla **de volumen** (hexaedros), no la superficie del STL —porque
+una cáscara hueca no es lo mismo que un sólido para el solver—. Misma pregunta
+("¿cuánto se desplaza bajo carga?"), dos herramientas distintas según la
+representación. Aprender a enrutar al método correcto, en vez de forzar una sola
+herramienta a todo, es parte del oficio. Y se midió el costo: el bucle gyroide
+ronda los diez segundos por diseño, frente a milisegundos del de barras; ese número
+decide cuántas generaciones son viables, así que se mide, no se asume.
+
+Un detalle de método que surgió aquí: el solver de volumen, con la malla gruesa que
+usamos y un material casi incompresible como el TPU (su coeficiente de Poisson ≈
+0.48 está cerca del límite 0.5), **subestima** el desplazamiento alrededor de un
+15 % —un artefacto numérico conocido llamado *locking*—. ¿Lo invalida? No, porque
+el error es **sistemático**: afecta a todos los diseños igual, así que el *orden*
+relativo (quién es más rígido que quién) se conserva, que es justo lo que el bucle
+necesita. Reconocer un sesgo, cuantificarlo y argumentar por qué no contamina la
+conclusión es exactamente el tipo de razonamiento que distingue a un ingeniero de
+alguien que solo ejecuta software.
+
+## 8c. El caso real: proteger un CubeSat que cae con paracaídas
+
+El objeto a proteger es un **CubeSat 1U** (10×10×11.35 cm, ~1.33 kg), un nanosatélite
+estandarizado. Viaja en un globo a 18 km y desciende con paracaídas. El protector
+debe disipar la energía del impacto contra el suelo.
+
+Aquí practican ingeniería real, con una cadena de cálculo que ustedes pueden seguir
+y auditar:
+
+1. **Velocidad terminal bajo paracaídas:** se obtiene igualando peso y arrastre,
+   v = √(2mg/(ρ·Cd·A)). Depende del tamaño del paracaídas, el coeficiente de
+   arrastre, y la densidad del aire (que en Aguascalientes, a ~1880 m, NO es la de
+   nivel del mar: es ~1.013 kg/m³, dato verificable en la atmósfera estándar).
+2. **Energía a disipar:** Ec = ½mv². El borrador inicial citaba "v ≈ 6 m/s →
+   ~23.9 J", pero al implementar la fórmula con los insumos dados (m=1.33 kg,
+   D_p=0.97 m, Cd=0.75, ρ=1.013 kg/m³) **el cálculo no cuadra**: da v = 6.82 m/s y
+   Ec = 30.9 J. Para que saliera v ≈ 6 m/s haría falta un aire más denso (ρ ≈ 1.31),
+   que no es el de Aguascalientes. El código aplica la fórmula correcta; los valores
+   del borrador quedan como "a calibrar" con la misión real.
+3. **El protector convierte esa energía** en deformación de su estructura colapsable.
+
+Una lección de método que surgió al construir esto, y que vale tanto como el
+resultado: los primeros números tenían una inconsistencia (una masa, una velocidad
+y una energía que no satisfacían ½mv² a la vez). Detectarla al transcribir la
+fórmula al código —en vez de copiar el número "bonito" del borrador— evitó
+subdimensionar el protector. Esto es exactamente lo que significa "no inventar datos
+y exigir consistencia": un error aritmético no detectado se propaga hasta el diseño
+físico. Y cuando el dato vive en un documento que es *contrato*, no se edita el
+contrato a la ligera: se deja una nota, se marca "a calibrar" y se programa lo
+correcto. Trazabilidad antes que comodidad.
+
+Dos decisiones de ingeniería que definen la geometría:
+- **Impacto en cualquier orientación:** con paracaídas la caída no garantiza qué
+  cara toca el suelo. Por eso el gradiente no es unidireccional (blando-arriba,
+  rígido-abajo) sino **radial envolvente**: blando en toda la superficie exterior,
+  rígido hacia la cavidad central donde va el CubeSat. El protector rodea las seis
+  caras.
+- **Superficie de calibración = concreto:** el peor caso (frenado más corto, mayor
+  desaceleración). Diseñar para el peor caso es la decisión conservadora correcta.
+
+Y la honestidad metodológica, ahora central: el modelo barato compara diseños por
+rigidez, pero NO dice cuántos *g* sufre el CubeSat en el golpe real. Ese número —el
+que de verdad decide si la electrónica sobrevive— sale solo de simulación dinámica
+o de un ensayo de caída físico. El bucle ordena candidatos; la prueba final es
+física. No confundan "el mejor del frente de Pareto" con "garantizado que protege".
+
 ## 9. Glosario
 
 - **Metamaterial mecánico:** material cuyas propiedades provienen de su arquitectura
@@ -191,6 +282,17 @@ en el que delegar el juicio. Esta distinción será central en su práctica prof
   comparar rigidez, NO para predecir colapso por impacto.
 - **Proxy:** medida sustituta, barata, que aproxima algo más caro de medir.
 - **Reproducibilidad:** propiedad de que un experimento repetido dé el mismo resultado.
+- **TPMS (superficie mínima triplemente periódica):** familia de geometrías curvas y
+  continuas (gyroide, Schwarz, Lidinoid) con buen desempeño mecánico; alternativa a
+  la lattice de barras.
+- **Gyroide:** la TPMS más usada; superficie curva continua sin nodos rígidos.
+- **Gradiente radial envolvente:** variación de rigidez medida como distancia a la
+  cavidad central, que envuelve todas las caras (vs. unidireccional, contra un plano).
+- **CubeSat 1U:** nanosatélite estandarizado de 10×10×11.35 cm, ~1.33 kg.
+- **Velocidad terminal:** velocidad de descenso constante cuando el arrastre del
+  paracaídas iguala el peso.
+- **Carga cuasi-estática equivalente:** fuerza estática que aproxima el efecto de un
+  impacto, para poder usar un FEM barato; no captura la dinámica real.
 
 ## 10. Para seguir: preguntas abiertas y extensiones
 

@@ -1,0 +1,32 @@
+{
+  "n_frente": 4,
+  "seed": 1,
+  "pop": 4,
+  "gen": 2,
+  "n_offsprings": 4,
+  "tiempo_total_s": 62.0,
+  "costo_ciclo_s": "11.5 s",
+  "caja_mm": [
+    30.0,
+    30.0,
+    30.0
+  ],
+  "voxel_mm": 0.5,
+  "paso_malla_mm": 4.0,
+  "familia_tpms": "gyroid",
+  "material_fuente": "PLACEHOLDER a calibrar. Fuentes: [1] Ultimaker TPU 95A TDS (2022): E_tensile=26 MPa, E_flex=78.7 MPa, rango 9.5–78.7 MPa; [2] Perez-Martin et al., Polymers 2021 (DIC): nu=0.48; [3] SainSmart/Polymaker/Ultimaker TDS 2021-2023: rho~1210 kg/m3. E=45 MPa es MEDIA tensile/flexural. E lineal es PROXY cuasi-estatico para ORDENAR (NO predice impacto: TPU hiperaplastico/dependiente de tasa). SUSTITUIR con ficha del material real antes del Nivel 2.",
+  "nota_frente": "OK",
+  "limitacion_proxy": "FEM lineal-cuasi-estatico (RFC §3.3): F_eq es proxy para ORDENAR disenos por rigidez relativa. NO predice colapso dinamico, absorcion de impacto real ni g del CubeSat. Ver impact_load.py.",
+  "nota_locking": "SfePy Q1 hex presenta locking volumetrico para nu~0.5 (TPU). Con malla gruesa (paso_malla=4mm) el error vs analitico puede ser 15-35%; es sistematico y no cambia el orden relativo de los disenos. Ver fea_sfepy.py y calib_validacion.py para tabla de errores. RFC-001 rev2 §4.3 y §5.3.",
+  "vars_gyroide": [
+    "x[0]=EspesorParedExterior [mm]",
+    "x[1]=EspesorParedInterior [mm]",
+    "x[2]=TamanoCeldaGyroid    [mm]",
+    "x[3]=GrosorProtector      [mm]"
+  ],
+  "restricciones": [
+    "G0 = espExt - espInt <= 0  (gradiente de pared: ext < int)",
+    "G1 = boquilla - espExt <= 0  (imprimibilidad: espExt >= boquilla)",
+    "G2 = 3*voxel - espExt <= 0  (resolucion: espExt >= 3*voxel)"
+  ]
+}

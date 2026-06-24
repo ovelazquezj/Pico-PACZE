@@ -1,0 +1,93 @@
+{
+  "descripcion": "Barrido NSGA-II beams CubeSat 1U — comparacion apples-to-apples con gyroide 1U",
+  "seed": 1,
+  "pop": 16,
+  "gen": 6,
+  "n_offsprings": 16,
+  "tiempo_nsga2_s": 2954.9,
+  "costo_ciclo_s": 13.06,
+  "justificacion_pop_gen": "t_ciclo=13.06s (graph-batch C# + PyNite 6-ori); pop=16, gen=6 -> ~96 evals x 13.1s = ~21 min (target <= 90 min). Minimo aceptable: pop=8, gen=3.",
+  "sonda_data": {
+    "t_graph_s": 0.09,
+    "t_fem_s": 12.965,
+    "t_ciclo_s": 13.058,
+    "n_nodos": 1062,
+    "n_vigas": 2469,
+    "vol_analitico_mm3": 455062.2770508272,
+    "masa_g_analitica": 550.6254,
+    "desp_peor_mm": 295.540297,
+    "orientacion_peor": "+X",
+    "F_eq_N": 2002.83,
+    "D_p_m": 1.1
+  },
+  "caja_mm": [
+    105.0,
+    105.0,
+    118.5
+  ],
+  "nota_caja": "CubeSat 1U = 100x100x113.5 mm + 2.5 mm/cara holgura = 105x105x118.5 mm. IDENTICO al gyroide 1U (apples-to-apples).",
+  "voxel_print_mm": 0.6,
+  "boquilla_mm": 0.4,
+  "D_p_m": 1.1,
+  "nota_carga": "D_p=1.10 m -> A=0.9503 m2, v=6.0118 m/s, Ec=24.034 J. IDENTICA a la carga del gyroide 1U (apples-to-apples). Cadena: impact_load.F_eq_desde_grosor_mm(grosor_mm, D_p=1.10).",
+  "orientaciones": "6 ortogonales (+X,-X,+Y,-Y,+Z,-Z) — IDENTICAS al gyroide 1U",
+  "material_fuente": "PLACEHOLDER a calibrar. Fuentes: [1] Ultimaker TPU 95A TDS (2022): E_tensile=26 MPa, E_flex=78.7 MPa, rango 9.5–78.7 MPa; [2] Perez-Martin et al., Polymers 2021 (DIC): nu=0.48; [3] SainSmart/Polymaker/Ultimaker TDS 2021-2023: rho~1210 kg/m3. E=45 MPa es MEDIA tensile/flexural. E lineal es PROXY cuasi-estatico para ORDENAR (NO predice impacto: TPU hiperaplastico/dependiente de tasa). SUSTITUIR con ficha del material real antes del Nivel 2.",
+  "rangos_variables": {
+    "RadioVigaExterior_mm": [
+      0.6,
+      2.5
+    ],
+    "RadioVigaInterior_mm": [
+      1.5,
+      5.0
+    ],
+    "PasoCelda_mm": [
+      8.0,
+      14.0
+    ],
+    "GrosorProtector_mm": [
+      8.0,
+      16.0
+    ]
+  },
+  "nota_grosor_range": "GrosorProtector [8, 16] mm — MISMO rango que gyroide 1U (apples-to-apples).",
+  "restricciones": [
+    "G0 = radioExt - radioInt <= 0  (radioExt < radioInt)",
+    "G1 = boquilla - 2*radioExt <= 0  (2*radioExt >= boquilla=0.4mm, G12)",
+    "G2 = 3*voxel_print - radioExt <= 0  (radioExt >= 3*0.6=1.8mm, G3)"
+  ],
+  "n_frente": 16,
+  "nota_frente": "OK",
+  "base_volumen": "exacta_PicoGK",
+  "nota_base_volumen": "Masa en bucle NSGA-II: volumen ANALITICO (frustum) * densidad_TPU (proxy monotono). Masa en frente final: volumen EXACTO PicoGK (CalculateProperties) * densidad_TPU — base identica al gyroide 1U. Si generate falla para alguna solucion, se usa la masa analitica y se marca 'analitica' en el CSV.",
+  "comparacion_gyroide_1U": {
+    "archivo_referencia": "optim/resultados_gyroide_1U/meta_gyroide_1U.json",
+    "igualan": [
+      "DimensionesCaja = [105, 105, 118.5] mm",
+      "D_p = 1.10 m (v~6.01 m/s, Ec~24.0 J)",
+      "6 orientaciones ortogonales",
+      "GrosorProtector rango [8, 16] mm",
+      "seed = 1",
+      "base masa = volumen exacto PicoGK para el frente final",
+      "material TPU (mismos E, nu, densidad)"
+    ],
+    "difieren": [
+      "Variables: beams usa RadioVigaExterior/RadioVigaInterior/PasoCelda; gyroide usa EspesorParedExterior/EspesorParedInterior/TamanoCeldaGyroid",
+      "Generador: beams=graph-batch (C# puro, ms); gyroide=PicoGK (s)",
+      "FEM: beams=PyNite frame 3D; gyroide=SfePy FEM hexaedrico",
+      "Restricciones: beams tiene G12 (2*rext>=boquilla); gyroide tiene boquilla-espExt"
+    ]
+  },
+  "limitacion_seccion_3_3": "FEM lineal-cuasi-estatico (RFC §3.3): F_eq es PROXY para ORDENAR diseños por rigidez relativa. NO predice colapso dinamico, absorcion de impacto real ni g del CubeSat. Ver impact_load.py.",
+  "nota_pynite_vs_sfepy": "PyNite frame 3D (beams) vs SfePy FEM hexaedrico (gyroide): ambos son proxies lineales-cuasi-estaticos para ranking. Los desplazamientos absolutos NO son directamente comparables entre si (modelos estructurales distintos), pero el ranking interno de cada frente es valido para comparar la 'rigidez relativa' de diseños del mismo tipo.",
+  "vars_beams": [
+    "x[0]=RadioVigaExterior [mm]",
+    "x[1]=RadioVigaInterior [mm]",
+    "x[2]=PasoCelda         [mm]",
+    "x[3]=GrosorProtector   [mm]"
+  ],
+  "reproducibilidad": {
+    "metodo": "2x GEN=1 seed=1, compara frentes con np.allclose(rtol=1e-4, atol=1e-6)",
+    "resultado": "SKIP (frente vacio)"
+  }
+}

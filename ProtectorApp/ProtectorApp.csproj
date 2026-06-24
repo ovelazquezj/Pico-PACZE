@@ -19,6 +19,8 @@
     <Compile Include="..\src\ProtectorCrushZone.cs" />
     <Compile Include="..\src\ProtectorValidacion.cs" />
     <Compile Include="..\src\ProtectorGenerador.cs" />
+    <Compile Include="..\src\ProtectorGyroide.cs" />
+    <Compile Include="..\src\ProtectorClamshell.cs" />
   </ItemGroup>
 
 </Project>

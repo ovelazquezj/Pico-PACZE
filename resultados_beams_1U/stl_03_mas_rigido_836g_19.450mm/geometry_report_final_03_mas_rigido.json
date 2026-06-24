@@ -1,0 +1,9 @@
+{
+  "id": "final_03_mas_rigido",
+  "ok": true,
+  "volumen_mm3": 690594.25,
+  "n_nodos": 1556,
+  "n_beams": 3874,
+  "ruta_stl": "optim\\..\\resultados_beams_1U\\stl_03_mas_rigido_836g_19.450mm\\final_03_mas_rigido.stl",
+  "ruta_grafo": "optim\\..\\resultados_beams_1U\\stl_03_mas_rigido_836g_19.450mm\\lattice_graph_final_03_mas_rigido.json"
+}

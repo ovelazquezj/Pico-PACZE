@@ -5,6 +5,10 @@ channels:
 dependencies:
   - python=3.12
   - numpy
+  # sfepy y meshio se instalan por conda-forge (binarios robustos en Windows;
+  # sfepy por pip a veces falla al compilar extensiones). Vía verificada: conda-forge.
+  - sfepy
+  - meshio
   - pip
   - pip:
       - pymoo

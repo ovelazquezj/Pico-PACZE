@@ -67,6 +67,46 @@ dotnet "$APP" generate mi_params.json carpeta_salida
 
 ---
 
+## Receta 1b — Protector gyroide TPMS (gradiente radial envolvente)
+
+En vez de vigas, una **superficie gyroide** continua cuyo espesor de pared crece
+hacia la cavidad (blando afuera, rígido adentro), envolviendo las seis caras. Caso
+de uso: cáscara para CubeSat 1U (ver `requirements/SRS-2_generador_unificado.md`).
+Pon `TipoGeometria: "tpms_gyroid"`:
+
+```json
+{
+  "id": "mi_gyroide",
+  "TipoGeometria": "tpms_gyroid",
+  "DimensionesCaja": [120, 120, 135],
+  "GrosorProtector": 12.0,
+  "TamanoCeldaGyroid": 8.0,
+  "EspesorParedExterior": 1.5,
+  "EspesorParedInterior": 3.0,
+  "ResolucionVoxel": 0.5,
+  "PasoMallaVolumen": 4.0,
+  "DiametroBoquilla": 0.4,
+  "FamiliaTPMS": "gyroid",
+  "ExportarStl": true
+}
+```
+Genera (modo CLI propio `gyroide`):
+```powershell
+dotnet "$APP" gyroide mi_gyroide.json carpeta_salida
+# -> carpeta_salida/geometry_report_mi_gyroide.json
+#  + volume_grid_mi_gyroide.json  (rejilla hex para el FEA SfePy)
+#  + STL (si ExportarStl)
+```
+- Reglas duras ruta B: `EspesorParedExterior < EspesorParedInterior`,
+  `EspesorParedExterior >= DiametroBoquilla` y `ResolucionVoxel <= EspesorParedExterior/3`.
+- `PasoMallaVolumen` es el paso de la rejilla hexaédrica para el evaluador SfePy
+  (NO es `ResolucionVoxel`).
+- **Costo:** renderizar TPMS es mucho más caro que beams (muestrea todo el espacio 3D).
+- Para optimizar esta ruta (frente de Pareto), ver `../optim/README.md`
+  (`run_gyroide.py`, evaluador dual).
+
+---
+
 ## Receta 2 — Protector de TU objeto (malla STL arbitraria)
 
 Envuelve cualquier objeto dado como STL. Usa un **array** y el modo `graph-malla-batch`

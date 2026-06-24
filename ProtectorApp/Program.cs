@@ -26,6 +26,18 @@ bool bGraphBatch = args.Length >= 3 && args[0].Equals("graph-batch", StringCompa
 bool bGraphMalla = args.Length >= 3 && args[0].Equals("graph-malla-batch", StringComparison.OrdinalIgnoreCase);
 // MODO OBJETO PRUEBA (crea un STL de objeto para la malla):  objeto-prueba <out.stl>
 bool bObjPrueba = args.Length >= 2 && args[0].Equals("objeto-prueba", StringComparison.OrdinalIgnoreCase);
+// MODO GYROIDE (ruta B SRS-2):  gyroide <params.json> <out_dir>
+//   Genera una estructura TPMS gyroide graduada. El params.json DEBE incluir
+//   TipoGeometria="tpms_gyroid" y los campos de ruta B.
+bool bGyroide = args.Length >= 3 && args[0].Equals("gyroide", StringComparison.OrdinalIgnoreCase);
+
+// MODO CLAMSHELL:  clamshell <params.json> <out_dir>
+//   Genera la version partida en 2 mitades (atornillable) de un protector.
+//   Enruta por TipoGeometria (lattice_beams o tpms_gyroid).
+//   Salida: SOLO 2 STL en out_dir (<id>_clamshell_inferior.stl + _superior.stl).
+bool bClamshell = args.Length >= 3 && args[0].Equals("clamshell", StringComparison.OrdinalIgnoreCase);
+
+// (modo gyroide-diag removido: bug de densidad diagnosticado y corregido en ProtectorGyroide.cs)
 
 // Los modos GRAFO (analiticos) NO usan Library.Go (C# puro): no abren viewer, son rapidos.
 if (bGraph)
@@ -50,6 +62,28 @@ if (bGraphMalla)
 if (bObjPrueba)
 {
     Library.Go(0.3f, () => CrearObjetoPrueba(args[1]), bEndAppWithTask: true);
+    return;
+}
+
+// Modo gyroide: carga params.json, entra en Library.Go con la resolucion de voxel del dto
+// y llama a ProtectorGyroide.GenerarGyroide DENTRO del delegado (G1).
+if (bGyroide)
+{
+    var dtoGy = ProtectorGenerador.LeerParams(args[1]);
+    Library.Go(dtoGy.ResolucionVoxel,
+               () => ProtectorGyroide.GenerarGyroide(dtoGy, args[2]),
+               bEndAppWithTask: true);
+    return;
+}
+
+// Modo clamshell: carga params.json, entra en Library.Go con la resolucion de voxel del dto
+// y llama a ProtectorClamshell.Generar DENTRO del delegado (G1).
+if (bClamshell)
+{
+    var dtoCl = ProtectorGenerador.LeerParams(args[1]);
+    Library.Go(dtoCl.ResolucionVoxel,
+               () => ProtectorClamshell.Generar(dtoCl, args[2]),
+               bEndAppWithTask: true);
     return;
 }
 

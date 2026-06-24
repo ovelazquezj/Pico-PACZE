@@ -1,0 +1,9 @@
+{
+  "id": "final_01_mas_ligero",
+  "ok": true,
+  "volumen_mm3": 132217.62,
+  "n_nodos": 473,
+  "n_beams": 912,
+  "ruta_stl": "optim\\..\\resultados_beams_1U\\stl_01_mas_ligero_160g_33894.872mm\\final_01_mas_ligero.stl",
+  "ruta_grafo": "optim\\..\\resultados_beams_1U\\stl_01_mas_ligero_160g_33894.872mm\\lattice_graph_final_01_mas_ligero.json"
+}

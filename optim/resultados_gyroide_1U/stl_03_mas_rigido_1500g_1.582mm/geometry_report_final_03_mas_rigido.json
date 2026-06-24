@@ -1,0 +1,12 @@
+{
+  "id": "final_03_mas_rigido",
+  "TipoGeometria": "tpms_gyroid",
+  "ok": true,
+  "volumen_mm3": 1235792,
+  "volumen_metodo": "bIsInside_ocupacion_2mm",
+  "ruta_stl": "optim\\resultados_gyroide_1U\\stl_03_mas_rigido_1500g_1.582mm\\final_03_mas_rigido.stl",
+  "ruta_volume_grid": "optim\\resultados_gyroide_1U\\stl_03_mas_rigido_1500g_1.582mm\\volume_grid_final_03_mas_rigido.json",
+  "n_celdas_volumen": 7637,
+  "ms_render": 564,
+  "ms_volumen": 112
+}

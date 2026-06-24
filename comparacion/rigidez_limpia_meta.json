@@ -1,0 +1,36 @@
+{
+  "paso_malla_mm": 5.5,
+  "orientaciones": "+X",
+  "D_p": 1.1,
+  "E_MPa": 45.0,
+  "nu": 0.48,
+  "n_beams_evaluados": 4,
+  "n_gyroide_evaluados": 4,
+  "t_total_min": 2.9,
+  "limitaciones": [
+    "Solo 1 orientacion (+X): el peor caso puede ser distinto para cada diseno.",
+    "Paso malla 5.5mm: paredes gyroide delgadas (~1.8mm del 598g) subresueltas (paso>2*espesor); locking posible.",
+    "Q1 hex: locking volumetrico para nu=0.48; error vs analitico ~15-35%.",
+    "Beams evaluados como solido continuo (voxelizado), no como frame FEM (PyNite). El voxelizado introduce material de relleno en los nodos; sobreestima rigidez ~6x.",
+    "Demostrador de metodologia: 4+4 disenos, no los frentes completos.",
+    "Gyroide CORREGIDO (fix#1 nivel-set + fix#2 volumen bIsInside): masas 598-1500g (antes: 2386-3214g con bug).",
+    "Rangos de masa SOLAPADOS: beams 160-836g, gyroide 598-1500g; comparacion rigidez-por-gramo posible pero sesgo beams-continuo persiste."
+  ],
+  "gyroide_version": "CORREGIDA (fix#1+fix#2)",
+  "gyroide_masa_rango_g": [
+    597.779,
+    1499.86
+  ],
+  "gyroide_masa_rango_g_pre_fix": [
+    2386.32,
+    3214.13
+  ],
+  "beams_masa_rango_g": [
+    160.0,
+    836.0
+  ],
+  "solapamiento_masa_g": [
+    597.779,
+    835.619
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "final_01_mas_ligero",
+  "TipoGeometria": "tpms_gyroid",
+  "ok": true,
+  "volumen_mm3": 495315.44,
+  "ruta_stl": "optim\\resultados_gyroide_1U\\stl_01_mas_ligero_599g_53580618302434.086mm\\final_01_mas_ligero.stl",
+  "ruta_volume_grid": "optim\\resultados_gyroide_1U\\stl_01_mas_ligero_599g_53580618302434.086mm\\volume_grid_final_01_mas_ligero.json",
+  "n_celdas_volumen": 2607,
+  "ms_render": 747
+}
