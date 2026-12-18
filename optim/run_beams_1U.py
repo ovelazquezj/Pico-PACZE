@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+# SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 """Barrido NSGA-II beams — CubeSat 1U (comparacion apples-to-apples con gyroide 1U).
 
 OBJETIVO: frente de Pareto COMPARABLE con resultados_gyroide_1U/ usando:

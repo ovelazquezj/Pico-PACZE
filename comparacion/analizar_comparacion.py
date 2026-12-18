@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+# SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 """Comparacion APPLES-TO-APPLES: beams 1U vs gyroide 1U.
 
 Ambas corridas comparten dominio (cavidad 105x105x118.5), carga (F_eq de impacto,

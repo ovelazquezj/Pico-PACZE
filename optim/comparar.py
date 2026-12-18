@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+# SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 """Analisis comparativo entre experimentos (RFC-002 §8).
 
 Lee todos los paquetes en optim/experimentos/, y produce en optim/comparacion/<stamp>/:

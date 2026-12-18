@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+# SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 """Evaluador beams MULTI-ORIENTACION con F_eq — RFC-001 rev2 §3.2 y §4.1.
 
 Version multi-orientacion de evaluator.py. NO modifica ese modulo.

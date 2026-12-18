@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+# SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 """Un EXPERIMENTO = una corrida NSGA-II para (forma, topologia, seed). RFC-002 §5.
 
 Deja un PAQUETE DE EVIDENCIA inmutable y autodescrito, recuperable para analisis:

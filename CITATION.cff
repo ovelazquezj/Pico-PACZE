@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "Pico-PACZE: Programmable Asymmetric Crush Zone Enclosure"
+abstract: >-
+  Computational design of 3D-printable TPU protective enclosures with a
+  programmed stiffness gradient (soft, collapsible outside; rigid inside),
+  generated with the PicoGK geometry kernel as a graded beam lattice or a
+  graded TPMS gyroid, plus an NSGA-II multi-objective optimization layer
+  (mass vs. stiffness) with a dual FEM evaluator (PyNite / SfePy).
+authors:
+  - family-names: "Velázquez Juárez"
+    given-names: "Omar Francisco"
+    orcid: "https://orcid.org/0009-0000-0741-7237"
+version: "1.0.0"
+license: Apache-2.0
+repository-code: "https://github.com/ovelazquezj/Pico-PACZE"
+keywords:
+  - computational design
+  - PicoGK
+  - functionally graded lattice
+  - TPMS gyroid
+  - impact protection
+  - 3D printing
+  - TPU
+  - multi-objective optimization
+  - NSGA-II
+  - CubeSat

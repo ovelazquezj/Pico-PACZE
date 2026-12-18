@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+# SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 """Propiedades del TPU — valores de referencia investigados (RFC-001 rev2).
 
 Unidades coherentes en todo el sistema: longitudes mm, fuerzas N,

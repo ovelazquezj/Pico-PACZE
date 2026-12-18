@@ -1,0 +1,15 @@
+Pico-PACZE — Programmable Asymmetric Crush Zone Enclosure
+Copyright (c) 2026 Omar Francisco Velázquez Juárez
+
+This product includes software developed by Omar Francisco Velázquez Juárez,
+licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Documentation and other non-code content are licensed under the Creative
+Commons Attribution 4.0 International License (see LICENSE-CONTENT.md).
+
+Third-party software
+--------------------
+This project builds on, but does not redistribute, the following software:
+- PicoGK geometry kernel (LEAP 71) — Apache License 2.0, obtained via NuGet.
+- pymoo, PyNite, SfePy and other Python packages listed in
+  optim/environment.yml — each under its own license.

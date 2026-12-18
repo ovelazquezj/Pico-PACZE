@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+# SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 """Driver NSGA-II headless para la ruta gyroide — RFC-001 rev2 §6.
 
 Config por variables de entorno:

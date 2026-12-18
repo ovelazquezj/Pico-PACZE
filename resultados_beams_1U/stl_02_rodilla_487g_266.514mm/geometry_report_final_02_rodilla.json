@@ -4,6 +4,6 @@
   "volumen_mm3": 402633.75,
   "n_nodos": 1206,
   "n_beams": 2877,
-  "ruta_stl": "optim\\..\\resultados_beams_1U\\stl_02_rodilla_487g_266.514mm\\final_02_rodilla.stl",
-  "ruta_grafo": "optim\\..\\resultados_beams_1U\\stl_02_rodilla_487g_266.514mm\\lattice_graph_final_02_rodilla.json"
+  "ruta_stl": "optim/../resultados_beams_1U/stl_02_rodilla_487g_266.514mm/final_02_rodilla.stl",
+  "ruta_grafo": "optim/../resultados_beams_1U/stl_02_rodilla_487g_266.514mm/lattice_graph_final_02_rodilla.json"
 }

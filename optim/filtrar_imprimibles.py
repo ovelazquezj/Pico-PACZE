@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+# SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 """Filtro de imprimibilidad sobre el frente de Pareto (RFC-001, post-proceso).
 
 Criterio "TPU practico" (umbrales = juicio de ingenieria, reglas de pulgar FDM/TPU

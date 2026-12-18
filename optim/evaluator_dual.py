@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+# SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 """Router evaluador DUAL — RFC-001 rev2 §4.
 
 Lee un geometry_report.json y enruta al evaluador correcto segun TipoGeometria:

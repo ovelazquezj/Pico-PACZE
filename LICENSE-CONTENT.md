@@ -48,5 +48,5 @@ https://creativecommons.org/licenses/by/4.0/
 ---
 
 **Note on scope:** This license applies to content and documentation only.
-The source code in this project is licensed separately under the MIT License
+The source code in this project is licensed separately under the Apache License 2.0
 (see the `LICENSE` file).

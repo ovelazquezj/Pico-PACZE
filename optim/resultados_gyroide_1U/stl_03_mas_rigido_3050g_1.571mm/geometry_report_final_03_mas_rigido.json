@@ -3,8 +3,8 @@
   "TipoGeometria": "tpms_gyroid",
   "ok": true,
   "volumen_mm3": 2595090.2,
-  "ruta_stl": "optim\\resultados_gyroide_1U\\stl_03_mas_rigido_3050g_1.571mm\\final_03_mas_rigido.stl",
-  "ruta_volume_grid": "optim\\resultados_gyroide_1U\\stl_03_mas_rigido_3050g_1.571mm\\volume_grid_final_03_mas_rigido.json",
+  "ruta_stl": "optim/resultados_gyroide_1U/stl_03_mas_rigido_3050g_1.571mm/final_03_mas_rigido.stl",
+  "ruta_volume_grid": "optim/resultados_gyroide_1U/stl_03_mas_rigido_3050g_1.571mm/volume_grid_final_03_mas_rigido.json",
   "n_celdas_volumen": 7834,
   "ms_render": 597
 }

@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+# SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 """Barrido de sensibilidad RFC-001 rev2 §5.2.
 
 Corre UN conjunto de disenos fijos bajo un rango de velocidades de impacto

@@ -5,6 +5,15 @@ Dos piezas para **imprimir y ensayar físicamente** (Nivel 2). Cada una es la **
 que los proxies lineales **no pueden** predecir: la desaceleración real (g) del CubeSat y
 si la zona colapsa de forma controlada.
 
+> ⚠️ **Aviso — finalista gyroide OBSOLETO.** La pieza `gyroide_rodilla/` (2691 g, 4.81 mm)
+> se exportó del frente gyroide calculado **antes** de corregir los dos bugs del gyroide
+> (nivel-set adimensional vs mm y volumen inflado por `CalculateProperties`; ver
+> `comparacion/CONCLUSIONES.md` §1). Su masa y su desplazamiento **no son válidos** y su STL
+> corresponde a un gyroide casi macizo. La rodilla del frente **corregido** es
+> `optim/resultados_gyroide_1U/stl_02_rodilla_821g_5.819mm/` (821 g, 5.82 mm). Antes de
+> imprimir o ensayar, regenera el STL del gyroide desde esos `params` con el código actual.
+> La pieza `beams_rodilla/` no está afectada (la ruta beams nunca tuvo el bug).
+
 ## Contenido
 
 | Carpeta | Pieza | STL |
@@ -19,7 +28,7 @@ Cada carpeta incluye `params.json` (genotipo exacto, reproducible con el generad
 
 | | Beams rodilla | Gyroide rodilla |
 |---|---|---|
-| Masa (volumen exacto × densidad TPU) | **487 g** | **2691 g** |
+| Masa (volumen exacto × densidad TPU) | **487 g** | ~~2691 g~~ obsoleto (rodilla corregida: **821 g**) |
 | Cavidad (CubeSat + 2.5 mm/cara) | 105×105×118.5 mm | 105×105×118.5 mm |
 | Espesor de banda (GrosorProtector) | 12.27 mm | 12.57 mm |
 | Geometría | viga Ø ext **3.95 mm** → int 5.23 mm; celda 10.96 mm; ortogonal | pared ext **1.80 mm** → int 3.13 mm; celda gyroide 12.03 mm |
@@ -27,8 +36,9 @@ Cada carpeta incluye `params.json` (genotipo exacto, reproducible con el generad
 | Desplazamiento proxy (peor caso) | 266 mm (PyNite frame) | 4.81 mm (SfePy hex) |
 
 > Recordatorio: los desplazamientos proxy **NO son comparables entre rutas** ni predicen
-> el impacto real (ver `comparacion/CONCLUSIONES.md`). La masa **sí** es comparable: el
-> beams pesa ~5.5× menos que el gyroide.
+> el impacto real (ver `comparacion/CONCLUSIONES.md`). La masa **sí** es comparable: con
+> la rodilla gyroide corregida (821 g), el beams (487 g) pesa ~1.7× menos. (La cifra
+> "~5.5× menos" de la primera versión era un artefacto del bug del gyroide.)
 
 ## Imprimibilidad
 

@@ -19,6 +19,6 @@
   "descripcion_veredicto": "El orden relativo se mantiene; F_eq poco critico.",
   "tiempo_total_s": 810.9,
   "limitacion": "FEM lineal-cuasi-estatico (RFC §3.3): F_eq es proxy para ORDENAR disenos. NO predice colapso dinamico real.",
-  "csv": "optim\\resultados_barrido\\barrido_sensibilidad.csv",
-  "png": "optim\\resultados_barrido\\barrido_sensibilidad.png"
+  "csv": "optim/resultados_barrido/barrido_sensibilidad.csv",
+  "png": "optim/resultados_barrido/barrido_sensibilidad.png"
 }

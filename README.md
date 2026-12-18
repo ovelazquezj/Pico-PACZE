@@ -17,6 +17,16 @@ Both are generated with the [PicoGK](https://github.com/leap71/PicoGK) geometry
 kernel in C#. The driving use case is a **1U CubeSat protective shell** for a
 parachute descent from a balloon (see SRS-2 / RFC-001 rev2).
 
+![Example gallery: beam-lattice centerlines colored by beam radius](documents/img/gallery_shapes.png)
+
+*Example shapes from `examples/` (beam-lattice centerlines, colored by beam radius:
+thin and collapsible outside, thick and rigid inside). Regenerate with
+`documents/img/render_gallery.py`.*
+
+**Status:** v1.0.0, research software. Results come from simulation only (see
+[Limitations](#limitations)). Developed with generative-AI assistance; see
+[`AI_DISCLOSURE.md`](AI_DISCLOSURE.md).
+
 ## What's in this repository
 
 Documentation is organized in two folders: **`requirements/`** (SDD: SRS, RFCs,
@@ -26,7 +36,11 @@ reference). `README.md` and the licenses stay at the root.
 | File | Purpose |
 |------|---------|
 | `README.md` | This file. |
-| `LICENSE` | MIT License — applies to source code. |
+| `LICENSE` | Apache License 2.0 — applies to source code. |
+| `NOTICE` | Copyright and attribution notice required by Apache 2.0. |
+| `CITATION.cff` | How to cite this software. |
+| `AI_DISCLOSURE.md` | Statement on the use of generative AI in this project. |
+| `CHANGELOG.md` | Release history. |
 | `LICENSE-CONTENT.md` | CC BY 4.0 — applies to content and documentation. |
 | `requirements/SRS_protector_picogk.md` | SRS-1 (the contract): verified API signatures, input schema, algorithmic flow, guardrails, acceptance checklist (beam lattice). |
 | `requirements/SRS-2_generador_unificado.md` | SRS-2 (contract): unified generator — beam lattice + TPMS gyroid with radial enveloping gradient under one `TipoGeometria` selector. |
@@ -118,18 +132,43 @@ For setup and printing, read the runbook.
 > Build artifacts (`bin/`, `obj/`), generated meshes (`*.stl`) and the PicoGK source
 > zip are git-ignored; the native runtime is restored from the `PicoGK` NuGet package.
 
+## Limitations
+
+- **Proxy, not prediction.** The linear quasi-static FEM proxy **ranks** designs by
+  relative stiffness; it does **not** predict the real impact deceleration (g) or the
+  collapse behaviour. That requires non-linear dynamic FEA or physical drop tests,
+  which have not been performed yet.
+- **No robust stiffness verdict between paths.** Beams (PyNite frame) and gyroid
+  (SfePy continuum) are scored with different solvers; the winner flips with the
+  model. Only **mass** is robustly comparable (see `comparacion/CONCLUSIONES.md`).
+- **Material data are placeholders.** TPU properties (E = 45 MPa, ν = 0.48,
+  ρ ≈ 1210 kg/m³) are literature references "to calibrate" against the actual filament.
+- **Obsolete gyroid results.** The gyroid finalist in `finalistas_ensayo/` and some
+  gyroid result folders predate two gyroid bug fixes (see `CHANGELOG.md`).
+- **Platforms.** Windows 64-bit and macOS on Apple Silicon (PicoGK runtime).
+
+## How to cite
+
+If you use this software, please cite it using the metadata in
+[`CITATION.cff`](CITATION.cff) (GitHub shows a "Cite this repository" button).
+
+> Velázquez Juárez, O. F. (2026). *Pico-PACZE: Programmable Asymmetric Crush Zone
+> Enclosure* (Version 1.0.0) [Computer software].
+> https://github.com/ovelazquezj/Pico-PACZE
+
 ## Licensing
 
 This project uses a **dual-license** model that separates code from
 documentation:
 
-### Code — MIT License
+### Code — Apache License 2.0
 
-All source code (C# scripts, build files, and any executable logic) is
-licensed under the **MIT License**. You may use, copy, modify, merge, publish,
-distribute, sublicense, and sell copies of the code, provided the original
-copyright notice and the MIT license text are retained. See the `LICENSE`
-file for the full text.
+All source code (C# and Python scripts, build files, and any executable logic) is
+licensed under the **Apache License, Version 2.0**. You may use, copy, modify and
+distribute the code, including commercially, provided you keep the copyright and
+license notices, include the `NOTICE` file, and state significant changes. Apache 2.0
+also includes an express patent license from contributors. See `LICENSE` for the full
+text. Apache 2.0 is also the license of the PicoGK kernel this project builds on.
 
 ### Content and documentation — CC BY 4.0
 
@@ -142,8 +181,9 @@ to the author, link to the license, and indicate any changes. See the
 
 ### Why a dual license?
 
-Code and prose carry different reuse expectations. MIT is the standard
-permissive choice for software and keeps the code maximally reusable, while
+Code and prose carry different reuse expectations. Apache 2.0 is a standard
+permissive choice for software that keeps the code reusable and adds an explicit
+patent grant, while
 CC BY is designed for creative and documentation works and ensures the author
 is credited when the writing is reused or adapted. Keeping them separate
 removes ambiguity about which terms apply to which artifact.

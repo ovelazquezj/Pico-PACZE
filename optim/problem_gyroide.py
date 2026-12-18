@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+# SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 """Problema pymoo para la ruta gyroide — RFC-001 rev2 §4.2 + §6.
 
 Analogo a problem.py pero para tpms_gyroid. NSGA-II minimiza:

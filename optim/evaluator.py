@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+# SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 """Evaluador (Nivel 1, proxy barato) — RFC-001 §5.
 
 Para cada individuo:

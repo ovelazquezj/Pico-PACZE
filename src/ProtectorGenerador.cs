@@ -11,6 +11,9 @@
 //  Por que: medido ~27 s/individuo voxelizando a 0.13 -> inviable para cientos de
 //  evaluaciones. El RFC §10 pide calibrar tras medir; este es el resultado.
 //  Los guardrails G1-G13 siguen vigentes: individuo invalido -> ok:false (no truena).
+//
+//  Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+//  SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 // ============================================================================
 
 using PicoGK;

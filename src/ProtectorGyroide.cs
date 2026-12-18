@@ -16,7 +16,8 @@
 //   - Sin ScalarField/IImplicit inventados: IImplicit es la interfaz de PicoGK
 //     (firmas_verificadas.md SA), fSignedDistance(in Vector3).
 //
-//  Copyright (c) 2026 Omar Francisco Velazquez Juarez. MIT License (ver LICENSE).
+//  Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+//  SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 // ============================================================================
 
 using PicoGK;

@@ -5,5 +5,5 @@
   "n_nodos": 1206,
   "n_beams": 2877,
   "ruta_stl": null,
-  "ruta_grafo": "optim\\..\\resultados_beams_1U\\generate_exact\\fin_008\\lattice_graph_fin_008.json"
+  "ruta_grafo": "optim/../resultados_beams_1U/generate_exact/fin_008/lattice_graph_fin_008.json"
 }

@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+# SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 """Validacion analitica de ambos solvers FEM — RFC-001 rev2 §5.3.
 
 CASO: viga en voladizo con carga puntual (Euler-Bernoulli).

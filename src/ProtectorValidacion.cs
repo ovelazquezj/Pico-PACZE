@@ -10,6 +10,9 @@
 //
 //  Los items estructurales (G1,G8,G10,G11,G13) se verifican por inspeccion del
 //  codigo de produccion y se listan al final con su evidencia.
+//
+//  Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+//  SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 // ============================================================================
 
 using PicoGK;

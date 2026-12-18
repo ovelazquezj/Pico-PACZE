@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+# SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 """Introspeccion de la API real de PyNite 3.0 instalada (no inventar firmas)."""
 import inspect
 from Pynite import FEModel3D

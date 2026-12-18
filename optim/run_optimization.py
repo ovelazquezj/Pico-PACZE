@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+# SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 """Driver NSGA-II (RFC-001 §7). Headless. Guarda y grafica el frente de Pareto.
 
 Config por variables de entorno (calibrables): POP, GEN, SEED, CAJA, PASO_MIN.

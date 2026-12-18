@@ -6,7 +6,8 @@
 //  Firmas API: documents/firmas_verificadas.md  (verificadas contra leap71/PicoGK main)
 //  Salida: STL.  3MF fuera de alcance (conversion externa en el slicer).
 //
-//  Copyright (c) 2026 Omar Francisco Velazquez Juarez. MIT License (ver LICENSE).
+//  Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+//  SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 // ============================================================================
 
 using PicoGK;

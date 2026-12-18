@@ -32,7 +32,8 @@
 //    (pin centrador, labio/encaje) se puede anadir despues como refuerzo.
 //    Para M4: cambiar fRadioBarreno = 2.25f. Para M5: fRadioBarreno = 3.0f.
 //
-//  Copyright (c) 2026 Omar Francisco Velazquez Juarez. MIT License (ver LICENSE).
+//  Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+//  SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 // ============================================================================
 
 using PicoGK;

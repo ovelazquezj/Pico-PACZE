@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+# SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 """Problema pymoo NSGA-II beams — CubeSat 1U (comparacion apples-to-apples con gyroide).
 
 Parametros identicos al gyroide 1U (run_gyroide_1U.py):

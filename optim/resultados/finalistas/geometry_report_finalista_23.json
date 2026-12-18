@@ -4,6 +4,6 @@
   "volumen_mm3": 88731.53,
   "n_nodos": 1180,
   "n_beams": 3095,
-  "ruta_stl": "optim\\resultados\\finalistas\\finalista_23.stl",
-  "ruta_grafo": "optim\\resultados\\finalistas\\lattice_graph_finalista_23.json"
+  "ruta_stl": "optim/resultados/finalistas/finalista_23.stl",
+  "ruta_grafo": "optim/resultados/finalistas/lattice_graph_finalista_23.json"
 }

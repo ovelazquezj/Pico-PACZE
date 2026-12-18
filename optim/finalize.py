@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+# SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 """Finalizacion (Nivel 2 parcial, RFC §5): para representativos del frente, recalcula
 el VOLUMEN EXACTO con PicoGK y exporta su STL.
 

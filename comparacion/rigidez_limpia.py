@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+# SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 """Comparacion directa beams vs gyroide con el MISMO solver FEM continuo (SfePy hex).
 
 Ambas rutas se evaluan a la MISMA PasoMallaVolumen (resolucion de la rejilla

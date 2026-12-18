@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+# SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 """Barrido NSGA-II gyroide — CubeSat 1U real.
 
 Parametriza run_gyroide.py / problem_gyroide.py para el dominio 1U:

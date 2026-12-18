@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+# SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 """D4 (RFC R12): Verificacion de reproducibilidad seed->frente para ruta gyroide.
 
 Corre la cadena COMPLETA (dotnet PicoGK + SfePy) dos veces con la misma seed

@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+# SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 """Chequeo de reproducibilidad (criterio de aceptacion RFC §9): misma seed -> mismo frente.
 
 Corre DOS veces una configuracion pequeña con la misma semilla y compara F.

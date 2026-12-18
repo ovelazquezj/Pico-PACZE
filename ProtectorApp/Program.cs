@@ -1,3 +1,7 @@
+// Pico-PACZE — Programmable Asymmetric Crush Zone Enclosure
+//  Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+//  SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
+
 using PicoGK;
 using PicoGKExamples;
 using System.Numerics;

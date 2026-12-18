@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+# SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 """Problema pymoo del RFC-001: puente C#<->Python por archivos JSON.
 
 _evaluate recibe la poblacion completa (no elementwise) y por GENERACION:

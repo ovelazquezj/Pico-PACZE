@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+# SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 """Solver elástico lineal 3D sobre malla HEXAÉDRICA — SfePy (RFC-001 rev2 §4.2).
 
 UNIDADES: longitudes mm, fuerzas N, modulos MPa (= N/mm^2) -> desplazamientos mm.

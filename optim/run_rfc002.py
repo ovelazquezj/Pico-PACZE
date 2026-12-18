@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+# SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 """Driver de la matriz RFC-002: corre los experimentos y la comparacion.
 
 Fase A (topologias, forma=caja): ortogonal, diag_cara, diag_cuerpo, octet.

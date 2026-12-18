@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Omar Francisco Velazquez Juarez.
+# SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
 """Sonda de un diseno — RFC-001 rev2 §5.1.
 
 Toma un geometry_report.json (beams o gyroide) + un caso de carga/apoyo,
