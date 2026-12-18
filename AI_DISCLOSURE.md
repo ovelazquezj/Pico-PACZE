@@ -9,8 +9,8 @@ reviewers and readers can judge the work accordingly.
 - **Claude Code** (Anthropic), used as an agentic coding assistant in the repository,
   with task-specific subagents defined in `.claude/agents/` (`verificador-api`,
   `implementador`, `probador`; configured with the `sonnet` model alias).
-- Model versions of the main sessions: **[CONFIRMAR: modelo(s) y versión(es) usados en
-  junio de 2026]**.
+- Models: Anthropic Claude models through Claude Code (June 2026). The exact model
+  versions used in the main sessions were not recorded.
 - The orchestration prompts used to drive the work are versioned in
   `requirements/PROMPT_EQUIPO_CLAUDE_CODE.md` and
   `requirements/PROMPT_EQUIPO_CLAUDE_CODE_v2.md`.
@@ -21,12 +21,13 @@ Omar Francisco Velázquez Juárez:
 
 - Conceived the project: a protective enclosure with a programmed, asymmetric stiffness
   gradient, and its use case (a 1U CubeSat shell for a parachute descent).
-- Defined the requirements and design contracts that the code had to follow:
+- Defined the content of the requirements and design contracts that the code had to
+  follow (problem, scope, variables, algorithms, guardrails and acceptance criteria):
   `requirements/SRS_protector_picogk.md`, `requirements/SRS-2_generador_unificado.md`,
   `requirements/RFC-001_optimizacion_evolutiva.md`,
   `requirements/RFC-001_rev2_optimizacion_dual.md` and
-  `requirements/RFC-002_exploracion_formas.md`.
-  **[CONFIRMAR: si la redacción de estos documentos también tuvo asistencia de IA.]**
+  `requirements/RFC-002_exploracion_formas.md`. The text of these documents was written
+  by the AI assistant from the author's definitions, and reviewed and approved by him.
 - Made the key design decisions (geometry families, stiffness gradient, optimization
   objectives, dual evaluator, load case, acceptance criteria) and the decisions on
   issues escalated during development.
@@ -35,6 +36,7 @@ Omar Francisco Velázquez Juárez:
 
 ## What the AI assistant did
 
+- Wrote the text of the SRS and RFC documents from the author's definitions.
 - Verified the PicoGK API signatures against the upstream source
   (`documents/firmas_verificadas.md`).
 - Implemented the C# generator and the Python optimization layer following the SRS/RFC
