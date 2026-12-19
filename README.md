@@ -1,5 +1,7 @@
 # Programmable Asymmetric Crush Zone Enclosure
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25403772.svg)](https://doi.org/10.5281/zenodo.25403772)
+
 A computational-engineering project that algorithmically generates a perimeter
 protective structure for an enclosure, featuring **programmed asymmetric
 deformation zones** (selective collapsibility) for 3D printing in TPU.
@@ -153,8 +155,11 @@ If you use this software, please cite it using the metadata in
 [`CITATION.cff`](CITATION.cff) (GitHub shows a "Cite this repository" button).
 
 > Velázquez Juárez, O. F. (2026). *Pico-PACZE: Programmable Asymmetric Crush Zone
-> Enclosure* (Version 1.0.0) [Computer software].
-> https://github.com/ovelazquezj/Pico-PACZE
+> Enclosure* (Version 1.0.0) [Computer software]. Zenodo.
+> https://doi.org/10.5281/zenodo.25403772
+
+The DOI above always resolves to the latest version. Source code:
+https://github.com/ovelazquezj/Pico-PACZE
 
 ## Licensing
 
