@@ -9,8 +9,8 @@ reviewers and readers can judge the work accordingly.
 - **Claude Code** (Anthropic), used as an agentic coding assistant in the repository,
   with task-specific subagents defined in `.claude/agents/` (`verificador-api`,
   `implementador`, `probador`; configured with the `sonnet` model alias).
-- Models: Anthropic Claude models through Claude Code (June 2026). The exact model
-  versions used in the main sessions were not recorded.
+- Models: Anthropic Claude models through Claude Code (June 2026). The commit metadata
+  of the main sessions recorded Claude Opus 4.8; the subagents used the `sonnet` alias.
 - The orchestration prompts used to drive the work are versioned in
   `requirements/PROMPT_EQUIPO_CLAUDE_CODE.md` and
   `requirements/PROMPT_EQUIPO_CLAUDE_CODE_v2.md`.
