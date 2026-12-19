@@ -161,6 +161,9 @@ If you use this software, please cite it using the metadata in
 The DOI above always resolves to the latest version. Source code:
 https://github.com/ovelazquezj/Pico-PACZE
 
+Version 1.0.0 is also archived in [Software Heritage](https://www.softwareheritage.org):
+[`swh:1:rev:94b06897d27d7e74d0d8b005dd04ee10c499e6f3`](https://archive.softwareheritage.org/swh:1:rev:94b06897d27d7e74d0d8b005dd04ee10c499e6f3;origin=https://github.com/ovelazquezj/Pico-PACZE)
+
 ## Licensing
 
 This project uses a **dual-license** model that separates code from
