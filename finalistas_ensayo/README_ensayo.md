@@ -5,21 +5,18 @@ Dos piezas para **imprimir y ensayar físicamente** (Nivel 2). Cada una es la **
 que los proxies lineales **no pueden** predecir: la desaceleración real (g) del CubeSat y
 si la zona colapsa de forma controlada.
 
-> ⚠️ **Aviso — finalista gyroide OBSOLETO.** La pieza `gyroide_rodilla/` (2691 g, 4.81 mm)
-> se exportó del frente gyroide calculado **antes** de corregir los dos bugs del gyroide
-> (nivel-set adimensional vs mm y volumen inflado por `CalculateProperties`; ver
-> `comparacion/CONCLUSIONES.md` §1). Su masa y su desplazamiento **no son válidos** y su STL
-> corresponde a un gyroide casi macizo. La rodilla del frente **corregido** es
-> `optim/resultados_gyroide_1U/stl_02_rodilla_821g_5.819mm/` (821 g, 5.82 mm). Antes de
-> imprimir o ensayar, regenera el STL del gyroide desde esos `params` con el código actual.
-> La pieza `beams_rodilla/` no está afectada (la ruta beams nunca tuvo el bug).
+> **Nota — finalista gyroide regenerado (2026-12-19).** La versión anterior de `gyroide_rodilla/`
+> (2691 g, 4.81 mm) venía del frente gyroide calculado antes de corregir los dos bugs del
+> gyroide (ver `comparacion/CONCLUSIONES.md` §1). Se reemplazó por la rodilla del frente
+> **corregido** (`optim/resultados_gyroide_1U/stl_02_rodilla_821g_5.819mm/`), regenerada con
+> el código actual. La pieza `beams_rodilla/` no está afectada.
 
 ## Contenido
 
 | Carpeta | Pieza | STL |
 |---|---|---|
 | `beams_rodilla/` | Lattice de beams, rodilla | `beams_rodilla_487g.stl` (84.8 MB) |
-| `gyroide_rodilla/` | Gyroide TPMS, rodilla | `gyroide_rodilla_2691g.stl` (164.9 MB) |
+| `gyroide_rodilla/` | Gyroide TPMS, rodilla | `gyroide_rodilla_789g.stl` (110.7 MB) |
 
 Cada carpeta incluye `params.json` (genotipo exacto, reproducible con el generador) y
 `geometry_report.json` (volumen exacto PicoGK).
@@ -28,24 +25,34 @@ Cada carpeta incluye `params.json` (genotipo exacto, reproducible con el generad
 
 | | Beams rodilla | Gyroide rodilla |
 |---|---|---|
-| Masa (volumen exacto × densidad TPU) | **487 g** | ~~2691 g~~ obsoleto (rodilla corregida: **821 g**) |
+| Masa (volumen × densidad TPU 1210 kg/m³) | **487 g** | **789 g** (volumen de la malla del STL; ver nota abajo) |
 | Cavidad (CubeSat + 2.5 mm/cara) | 105×105×118.5 mm | 105×105×118.5 mm |
-| Espesor de banda (GrosorProtector) | 12.27 mm | 12.57 mm |
-| Geometría | viga Ø ext **3.95 mm** → int 5.23 mm; celda 10.96 mm; ortogonal | pared ext **1.80 mm** → int 3.13 mm; celda gyroide 12.03 mm |
-| Resolución voxel del STL | 0.658 mm | 0.60 mm |
-| Desplazamiento proxy (peor caso) | 266 mm (PyNite frame) | 4.81 mm (SfePy hex) |
+| Espesor de banda (GrosorProtector) | 12.27 mm | 10.10 mm |
+| Geometría | viga Ø ext **3.95 mm** → int 5.23 mm; celda 10.96 mm; ortogonal | pared ext **2.13 mm** → int 5.56 mm; celda gyroide 10.41 mm |
+| Resolución voxel del STL | 0.658 mm | 0.71 mm |
+| Desplazamiento proxy (peor caso) | 266 mm (PyNite frame) | 5.82 mm (SfePy hex, frente corregido) |
+
+> **Nota de masa del gyroide.** La masa oficial es la del volumen de la malla del STL
+> (651 712 mm³ × 1210 kg/m³ = **789 g**, voxel 0.71 mm). Las otras cifras del mismo genotipo:
+> 821 g es la estimación del bucle de optimización (voxel 0.60 mm) y 755 g la del
+> `geometry_report.json` (ocupación `bIsInside` a 2 mm). Para el ensayo, pesa además la pieza
+> impresa.
+>
+> Nota: el generador nombró el STL `final_02_rodilla.stl`; se renombró a
+> `gyroide_rodilla_789g.stl` y las rutas de `gyroide_rodilla/geometry_report.json` se
+> pasaron a rutas relativas al repositorio.
 
 > Recordatorio: los desplazamientos proxy **NO son comparables entre rutas** ni predicen
 > el impacto real (ver `comparacion/CONCLUSIONES.md`). La masa **sí** es comparable: con
-> la rodilla gyroide corregida (821 g), el beams (487 g) pesa ~1.7× menos. (La cifra
+> la rodilla gyroide corregida (789 g), el beams (487 g) pesa ~1.6× menos. (La cifra
 > "~5.5× menos" de la primera versión era un artefacto del bug del gyroide.)
 
 ## Imprimibilidad
 
 Ambas piezas **pasan la verificación** de extrusión (rasgo más fino ≫ boquilla 0.4 mm):
-viga Ø3.95 mm y pared 1.80 mm. Notas prácticas:
+viga Ø3.95 mm y pared 2.13 mm. Notas prácticas:
 
-- **STL pesados (85 y 165 MB):** el slicer puede tardar en cargar/seccionar. Usa una
+- **STL pesados (85 y 111 MB):** el slicer puede tardar en cargar/seccionar. Usa una
   máquina con RAM suficiente; considera "simplify/repair" solo si el slicer lo pide (la
   malla ya es manifold por construcción OpenVDB, no requiere reparación).
 - **Material:** TPU ~95A (las propiedades del evaluador son de referencia "a calibrar";
