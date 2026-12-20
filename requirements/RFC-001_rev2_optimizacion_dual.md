@@ -65,6 +65,14 @@ Carga cuasi-estática equivalente:
   // Ejemplo: Ec=23.9 J, s=0.015 m -> F_eq ≈ 1593 N
 ```
 
+> **Errata (2026-12-19).** Con las entradas de arriba, la fórmula da A = 0.739 m²,
+> **v = 6.82 m/s** y **Ec = 30.9 J** (F_eq ≈ 2061 N con s = 0.015 m), no los 6.0 m/s y
+> 23.9 J del texto. Para v ≈ 6.0 m/s hace falta **D_p = 1.10 m** (A = 0.950 m²,
+> v = 6.01 m/s, Ec = 24.0 J, F_eq ≈ 1602 N). El código (`optim/impact_load.py`) aplica la
+> fórmula; los casos 1U (`optim/run_gyroide_1U.py`, `optim/run_beams_1U.py`) usan D_p = 1.10 m. Se conserva el texto
+> original del contrato y se registra aquí la corrección. F_eq es una escala global: no
+> altera el orden del frente de Pareto.
+
 ### 3.2 Multi-orientación (impacto en cualquier cara/esquina)
 Como la orientación de caída no está garantizada, el FEM evalúa la carga en
 MÚLTIPLES orientaciones y se toma el PEOR caso (mayor desplazamiento):
