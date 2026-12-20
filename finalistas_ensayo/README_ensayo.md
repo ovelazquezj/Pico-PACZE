@@ -80,8 +80,11 @@ El proxy ORDENA; el ensayo MIDE. Plan mínimo reproducible:
    fiel: descenso real con el paracaídas D_p≈1.10 m.
    **Con masa acoplada** (lo que cae es CubeSat + carcasa), la velocidad terminal con el mismo
    paracaídas sube: v = 6.01·√(m_total/1.33). Gyroide de 934 g → m_total 2.26 kg, **v ≈ 7.8 m/s,
-   h ≈ 3.1 m**; beams de 550 g → 1.88 kg, **v ≈ 7.2 m/s, h ≈ 2.6 m**. Definir antes del ensayo si
-   se compara a la misma altura (misma v) o a la v propia de cada pieza.
+   h ≈ 3.1 m**; beams de 550 g → 1.88 kg, **v ≈ 7.2 m/s, h ≈ 2.6 m**. **Se hacen dos series** (decisión del autor, 2026-12-20):
+   - **Serie A, misma altura:** las dos piezas desde **1.84 m** (6.0 m/s, caso de diseño), para
+     comparar las rutas en igualdad de condiciones.
+   - **Serie B, velocidad propia:** gyroide desde **~3.1 m** y beams desde **~2.6 m**, para
+     probar cada pieza en su escenario real de descenso con masa acoplada.
 3. **Mediciones:** g pico del CubeSat, en **varias orientaciones** (las 6 caras + una
    esquina) y **varias repeticiones** por orientación (dispersión).
 4. **Observa lo que el proxy no ve:** ¿colapsa la zona externa de forma controlada?
