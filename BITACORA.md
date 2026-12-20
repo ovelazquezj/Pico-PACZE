@@ -1,8 +1,8 @@
 # Bitácora — Pico-PACZE
 
-## 2026-12-19 (noche) — Revisión de pendientes técnicos (sin commit)
+## 2026-12-19 y 20 — Revisión de pendientes técnicos
 
-Cambios hechos con aprobación del autor. Nada tiene commit; v1.0.0 y su DOI no cambian.
+Cambios hechos con aprobación del autor, con commit y push a main. No hay release: v1.0.0 y su DOI no cambian.
 
 ### Hecho
 - **RFC-001 rev2 §3.1:** se agregó una nota de errata y se conservó el texto original. Con D_p = 0.97 m la fórmula da v = 6.82 m/s y Ec = 30.9 J; los casos 1U usan D_p = 1.10 m (6.01 m/s, 24.0 J).
@@ -12,15 +12,27 @@ Cambios hechos con aprobación del autor. Nada tiene commit; v1.0.0 y su DOI no 
 - **`comparacion/rigidez_limpia`:** se volvió a correr y dio cifras idénticas (ya eran posteriores a la corrección). Se corrigió la nota de CONCLUSIONES que decía lo contrario. Se borraron las carpetas viejas de `comparacion/rigidez_work/` (gyroide de antes de la corrección y beams55).
 - Se quitó la mención a SatLink de la fase 3: no tiene relación con este proyecto.
 
-### En curso (agente)
-- **Acoplamiento masa→carga** (decisión del autor: implementarlo y volver a correr): la carga usa CubeSat + carcasa, como opción apagada por defecto. Incluye:
-  - **filtro de validez** para los mecanismos (desplazamiento mayor a 1e3 mm o malla no conexa ⇒ diseño inválido);
-  - **rodilla por distancia a la utopía** (`optim/seleccion_frente.py`).
+### Acoplamiento masa→carga (terminado el 2026-12-20)
+- **Código** (`optim/`): parámetro `masa_protector_kg` en `impact_load.py` (default 0); flag `--acoplar-masa` en `run_beams_1U.py` y `run_gyroide_1U.py`, con m_total = CubeSat + carcasa en v y en Ec (F_eq ∝ m_total²). Se agregaron:
+  - el **filtro de validez** del gyroide (`evaluator_gyroide.py`): desplazamiento mayor a 1e3 mm o malla conexa por caras por debajo del 95 % ⇒ inválido, con una restricción de penalización;
+  - la **rodilla por distancia a la utopía** (`optim/seleccion_frente.py`).
+- **Verificación con el flag apagado:** F_eq y el frente beams son bit-idénticos a v1.0.0. El frente gyroide **no** lo es (10 soluciones de 551 a 1493 g, contra 12 de 598 a 1500 g): el filtro descarta 2 individuos de la generación 0 de v1.0.0 y la trayectoria cambia. Uno tenía 94.8 % de conectividad y un desplazamiento razonable (27 mm), así que el umbral del 95 % es estricto.
+- **Resultados** en `resultados_1U_masa_acoplada/`, con mismos pop/gen/seed/dominio/voxel y D_p = 1.10 m:
 
-  Las dos optimizaciones 1U se vuelven a correr con salida en `resultados_1U_masa_acoplada/`.
-- **Finalistas para las pruebas de caída:** salen de los frentes con masa acoplada (rodilla por utopía, masa por malla del STL) y reemplazarán a los de `finalistas_ensayo/`.
+  | | beams v1.0.0 → acoplada | gyroide v1.0.0 → acoplada |
+  |---|---|---|
+  | masa (g) | 160–836 → 161–1174 | 598–1500 → 513–1419 (7 soluciones; 11 de 60 inválidos) |
+  | F_eq (N) | 1504–2644 → 2950–9282 | 1515–2817 → 5744–7016 |
+
+  La carga sube de 1.3 a 5.4 veces y el orden del frente casi no cambia: re-escalando v1.0.0, solo quedan dominados 1 punto de beams y 2 de gyroide. En beams, la carga usa la masa analítica (de 1.2 a 1.5 veces la exacta), un sesgo conservador.
+- **Finalistas de ensayo:** el gyroide pasa a ser la rodilla acoplada, **934 g** (masa de malla del STL), con 16.6 mm de desplazamiento proxy y F_eq = 7016 N. El beams **sigue siendo el de v1.0.0 (487 g)**: la rodilla acoplada por utopía (204 g, 2966 mm) es casi tan flexible como el más ligero.
+- **Con la masa acoplada cambia la velocidad de impacto:** v = 6.01·√(m_total/1.33). Da unos 7.8 m/s (h ≈ 3.1 m) para el gyroide y unos 7.0 m/s (h ≈ 2.5 m) para el beams de 487 g. Se anotó en el protocolo de `finalistas_ensayo/`.
+- **Gotcha:** dos procesos PicoGK en paralelo se interfieren (escriben el mismo `PicoGK.log`) y provocan cierres de dotnet. Las corridas con PicoGK van de una en una.
 
 ### Pendiente
+- **Criterio de rodilla para beams:** el de utopía con normalización lineal elige un diseño muy flexible porque los desplazamientos abarcan tres órdenes de magnitud. Hay que decidirlo antes de imprimir el beams.
+- **Umbral de conectividad del filtro (95 %):** puede descartar diseños válidos (uno de 94.8 % con 27 mm).
+- **Altura de las pruebas de caída:** decidir si se usa la misma altura para las dos piezas o la velocidad propia de cada una con masa acoplada.
 - **TPU:** se mantienen los valores de referencia hasta elegir el filamento; entonces se toman E y ρ de su ficha y se recalculan las masas y los desplazamientos (decisión del autor).
 - Commit de todos estos cambios y decidir si salen como nueva versión (v1.1.0).
 - Fase 3 (abajo), sin cambios.
