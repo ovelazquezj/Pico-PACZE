@@ -1,0 +1,296 @@
+{
+  "descripcion": "Barrido NSGA-II gyroide CubeSat 1U real",
+  "seed": 1,
+  "pop": 12,
+  "gen": 5,
+  "n_offsprings": 12,
+  "tiempo_nsga2_s": 11144.6,
+  "costo_ciclo_s": 79.1,
+  "justificacion_pop_gen": "t_ciclo=79.1s; pop=12, gen=5 -> ~60 evals x 79s = ~79 min (target <=75 min). Minimo aceptable: pop=8, gen=3.",
+  "sonda_data": {
+    "ms_render": 6986,
+    "t_render_s": 9.73647165298462,
+    "t_fem_s": 69.3044581413269,
+    "t_ciclo_s": 79.11083364486694,
+    "n_celdas_vol": 3575,
+    "volumen_mm3": 644472,
+    "n_nodos": 8561,
+    "n_hexas": 3575,
+    "masa_g": 779.81112,
+    "desp_peor_mm": 29653610293661.17,
+    "orientacion_peor": "+X",
+    "F_eq_N": 5039.98164606685,
+    "valido": false,
+    "motivo_invalido": "malla no conexa por caras: componente principal 91.9% < 95% (125 componentes); desplazamiento 2.965e+13 mm > 1e+03 mm (sistema casi singular)",
+    "frac_componente_caras": 0.9186013986013986
+  },
+  "caja_mm": [
+    105.0,
+    105.0,
+    118.5
+  ],
+  "nota_caja": "CubeSat 1U = 100x100x113.5 mm + 2.5 mm/cara holgura de amortiguacion = 105x105x118.5 mm (DimensionesCaja en el params.json).",
+  "voxel_mm": 0.6,
+  "paso_malla_mm": 5.5,
+  "familia_tpms": "gyroid",
+  "D_p_m": 1.1,
+  "reconciliacion_paracaidas": "RFC-001 §3.1 objetivo: v~6.0 m/s, Ec~23.9 J. Con defaults D_p=0.97m (rho=1.013, m=1.33, Cd=0.75) se obtiene v=6.82 m/s, Ec=30.9 J — inconsistencia del RFC. Para v~6.0 m/s se necesita D_p~1.10 m (A~0.95 m2). D_p=1.10 da: A=0.9503 m2, v=6.0118 m/s, Ec=24.034 J. Implementado como override D_p=1.10 en F_eq_desde_grosor_mm. Default de impact_load.py (D_p=0.97) no fue modificado.",
+  "material_fuente": "PLACEHOLDER a calibrar. Fuentes: [1] Ultimaker TPU 95A TDS (2022): E_tensile=26 MPa, E_flex=78.7 MPa, rango 9.5–78.7 MPa; [2] Perez-Martin et al., Polymers 2021 (DIC): nu=0.48; [3] SainSmart/Polymaker/Ultimaker TDS 2021-2023: rho~1210 kg/m3. E=45 MPa es MEDIA tensile/flexural. E lineal es PROXY cuasi-estatico para ORDENAR (NO predice impacto: TPU hiperaplastico/dependiente de tasa). SUSTITUIR con ficha del material real antes del Nivel 2.",
+  "rangos_variables": {
+    "EspesorParedExterior_mm": [
+      1.8,
+      4.0
+    ],
+    "EspesorParedInterior_mm": [
+      3.0,
+      8.0
+    ],
+    "TamanoCeldaGyroid_mm": [
+      6.0,
+      14.0
+    ],
+    "GrosorProtector_mm": [
+      8.0,
+      16.0
+    ],
+    "nota_espExt_min": "espExt_min=1.8 mm = 3*voxel = 3*0.6 mm (guardrail B3; leccion del demostrador 30^3)."
+  },
+  "restricciones": [
+    "G0 = espExt - espInt <= 0  (gradiente pared: ext < int)",
+    "G1 = boquilla - espExt <= 0  (imprimibilidad: espExt >= 0.4mm)",
+    "G2 = 3*voxel - espExt <= 0  (resolucion: espExt >= 3*0.6=1.8mm)"
+  ],
+  "n_frente": 7,
+  "nota_frente": "OK",
+  "limitacion_seccion_3_3": "FEM lineal-cuasi-estatico (RFC §3.3): F_eq es PROXY para ORDENAR disenos por rigidez relativa. NO predice colapso dinamico, absorcion de impacto real ni g del CubeSat. Ver impact_load.py.",
+  "nota_locking_seccion_5_3": "SfePy Q1 hex presenta locking volumetrico para nu~0.48 (TPU). Con paso_malla=5.5mm el error vs analitico puede ser 15-35%; es sistematico y no cambia el orden relativo. RFC-001 rev2 §4.3 y §5.3.",
+  "vars_gyroide": [
+    "x[0]=EspesorParedExterior [mm]",
+    "x[1]=EspesorParedInterior [mm]",
+    "x[2]=TamanoCeldaGyroid    [mm]",
+    "x[3]=GrosorProtector      [mm]"
+  ],
+  "filtro_validez": {
+    "regla": "individuo NO valido si desp_peor > 1000 mm o si el componente principal conexo por CARAS de la malla de volumen < 95 % de las celdas (mecanismo; SfePy devuelve 1e12-1e13 mm sin fallar). Penalizacion: G3=1 (restriccion violada) y F=_BIG.",
+    "n_invalidos": 11,
+    "invalidos": [
+      {
+        "id": "1U_g000_i001",
+        "x": [
+          2.486029194423068,
+          5.1166322448628785,
+          12.621620750563533,
+          11.273593090953291
+        ],
+        "masa_g": 770.9732799999999,
+        "desp_peor_mm": 27.12848466406176,
+        "frac_componente_caras": 0.9475866153390583,
+        "motivo": "malla no conexa por caras: componente principal 94.8% < 95% (86 componentes)"
+      },
+      {
+        "id": "1U_g000_i002",
+        "x": [
+          3.009106112880731,
+          3.137795566215342,
+          12.028104869398453,
+          12.305146505754227
+        ],
+        "masa_g": 772.91896,
+        "desp_peor_mm": 63136643158552.12,
+        "frac_componente_caras": 0.041079460269865066,
+        "motivo": "malla no conexa por caras: componente principal 4.1% < 95% (474 componentes); desplazamiento 6.314e+13 mm > 1e+03 mm (sistema casi singular)"
+      },
+      {
+        "id": "1U_g001_i008",
+        "x": [
+          2.1534344193052792,
+          4.442547200562241,
+          10.129256181645848,
+          15.591661078223272
+        ],
+        "masa_g": 1197.71608,
+        "desp_peor_mm": 6.996504325839595,
+        "frac_componente_caras": 0.9481014757088376,
+        "motivo": "malla no conexa por caras: componente principal 94.8% < 95% (126 componentes)"
+      },
+      {
+        "id": "1U_g001_i011",
+        "x": [
+          2.9220780441200755,
+          6.88341557171149,
+          12.95581084782447,
+          15.348581557659587
+        ],
+        "masa_g": 1347.83352,
+        "desp_peor_mm": 71469662466521.02,
+        "frac_componente_caras": 0.9828997369190295,
+        "motivo": "desplazamiento 7.147e+13 mm > 1e+03 mm (sistema casi singular)"
+      },
+      {
+        "id": "1U_g002_i002",
+        "x": [
+          2.0099239200495695,
+          5.662838827862728,
+          9.47350268117302,
+          9.784786932959339
+        ],
+        "masa_g": 823.0710399999999,
+        "desp_peor_mm": 131295275316116.81,
+        "frac_componente_caras": 0.9934344577767715,
+        "motivo": "desplazamiento 1.313e+14 mm > 1e+03 mm (sistema casi singular)"
+      },
+      {
+        "id": "1U_g002_i009",
+        "x": [
+          1.9380758134516174,
+          5.548034554759241,
+          9.67468706308323,
+          14.011072188629859
+        ],
+        "masa_g": 1111.8641599999999,
+        "desp_peor_mm": 47093474745542.875,
+        "frac_componente_caras": 0.9862147259163153,
+        "motivo": "desplazamiento 4.709e+13 mm > 1e+03 mm (sistema casi singular)"
+      },
+      {
+        "id": "1U_g002_i010",
+        "x": [
+          3.0325505163426625,
+          7.10245857730944,
+          11.30727185873679,
+          15.60003721133291
+        ],
+        "masa_g": 1527.18456,
+        "desp_peor_mm": 123157376317335.84,
+        "frac_componente_caras": 0.9978409956819914,
+        "motivo": "desplazamiento 1.232e+14 mm > 1e+03 mm (sistema casi singular)"
+      },
+      {
+        "id": "1U_g003_i003",
+        "x": [
+          3.1852997323623615,
+          4.634974369083754,
+          11.158697474369205,
+          15.6796303178673
+        ],
+        "masa_g": 1301.11784,
+        "desp_peor_mm": 3.5880479876911166e+21,
+        "frac_componente_caras": 0.9998579141801648,
+        "motivo": "desplazamiento 3.588e+21 mm > 1e+03 mm (sistema casi singular)"
+      },
+      {
+        "id": "1U_g003_i010",
+        "x": [
+          2.0364977971893468,
+          4.402043789930199,
+          9.881527795453081,
+          15.845897598409909
+        ],
+        "masa_g": 1189.7494399999998,
+        "desp_peor_mm": 32836278277740.03,
+        "frac_componente_caras": 0.9648834919593042,
+        "motivo": "desplazamiento 3.284e+13 mm > 1e+03 mm (sistema casi singular)"
+      },
+      {
+        "id": "1U_g004_i000",
+        "x": [
+          2.135564297508486,
+          4.671895872520676,
+          10.126437356479775,
+          8.038130489471168
+        ],
+        "masa_g": 512.73024,
+        "desp_peor_mm": 152.66727337691694,
+        "frac_componente_caras": 0.4869950193691201,
+        "motivo": "malla no conexa por caras: componente principal 48.7% < 95% (82 componentes)"
+      },
+      {
+        "id": "1U_g004_i004",
+        "x": [
+          2.101931451048542,
+          5.015698991935335,
+          9.972740954608343,
+          8.473158439399354
+        ],
+        "masa_g": 615.17368,
+        "desp_peor_mm": 13231838351149.326,
+        "frac_componente_caras": 0.9849557522123894,
+        "motivo": "desplazamiento 1.323e+13 mm > 1e+03 mm (sistema casi singular)"
+      }
+    ]
+  },
+  "criterio_rodilla": "punto mas cercano a la utopia normalizada (optim/seleccion_frente.py), no el indice n//2",
+  "acoplamiento_masa": {
+    "acoplar_masa": true,
+    "D_p_m": 1.1,
+    "m_CubeSat_kg": 1.33,
+    "masa_usada_en_carga": "masa f1 del individuo = volumen_mm3 del geometry_report (bIsInside 2 mm) x densidad TPU",
+    "formula": "m_total = m_CubeSat + m_protector; v = sqrt(2 m_total g/(rho Cd A)); Ec = 0.5 m_total v^2; F_eq = Ec/s  (F_eq ~ m_total^2)",
+    "por_individuo_frente": [
+      {
+        "masa_g": 513.418,
+        "m_total_kg": 1.8434,
+        "GrosorProtector_mm": 8.0381,
+        "F_eq_N": 5744.01,
+        "F_eq_sin_acoplar_N": 2990.0,
+        "desplazamiento_mm": 42.20603082769266
+      },
+      {
+        "masa_g": 623.256,
+        "m_total_kg": 1.9533,
+        "GrosorProtector_mm": 8.9622,
+        "F_eq_N": 5784.0,
+        "F_eq_sin_acoplar_N": 2681.72,
+        "desplazamiento_mm": 41.766122207267976
+      },
+      {
+        "masa_g": 682.45,
+        "m_total_kg": 2.0124,
+        "GrosorProtector_mm": 8.8684,
+        "F_eq_N": 6204.78,
+        "F_eq_sin_acoplar_N": 2710.06,
+        "desplazamiento_mm": 33.25418938152018
+      },
+      {
+        "masa_g": 953.48,
+        "m_total_kg": 2.2835,
+        "GrosorProtector_mm": 10.0985,
+        "F_eq_N": 7015.53,
+        "F_eq_sin_acoplar_N": 2379.96,
+        "desplazamiento_mm": 16.60308771320097
+      },
+      {
+        "masa_g": 1058.789,
+        "m_total_kg": 2.3888,
+        "GrosorProtector_mm": 11.6757,
+        "F_eq_N": 6640.4,
+        "F_eq_sin_acoplar_N": 2058.46,
+        "desplazamiento_mm": 15.983836591020125
+      },
+      {
+        "masa_g": 1264.053,
+        "m_total_kg": 2.5941,
+        "GrosorProtector_mm": 14.8787,
+        "F_eq_N": 6144.92,
+        "F_eq_sin_acoplar_N": 1615.33,
+        "desplazamiento_mm": 11.351852080620663
+      },
+      {
+        "masa_g": 1419.02,
+        "m_total_kg": 2.749,
+        "GrosorProtector_mm": 15.224,
+        "F_eq_N": 6744.49,
+        "F_eq_sin_acoplar_N": 1578.69,
+        "desplazamiento_mm": 6.787787272596796
+      }
+    ],
+    "rango_F_eq_N": [
+      5744.01,
+      7015.53
+    ],
+    "rango_m_total_kg": [
+      1.8434,
+      2.749
+    ]
+  }
+}

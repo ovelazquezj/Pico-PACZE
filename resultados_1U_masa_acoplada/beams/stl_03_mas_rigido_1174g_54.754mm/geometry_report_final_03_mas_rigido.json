@@ -1,0 +1,12 @@
+{
+  "id": "final_03_mas_rigido",
+  "TipoGeometria": "lattice_beams",
+  "ok": true,
+  "volumen_mm3": 970068.56,
+  "n_nodos": 1556,
+  "n_beams": 3874,
+  "ruta_stl": "resultados_1U_masa_acoplada\\beams\\stl_03_mas_rigido_1174g_54.754mm\\final_03_mas_rigido.stl",
+  "ruta_grafo": "resultados_1U_masa_acoplada\\beams\\stl_03_mas_rigido_1174g_54.754mm\\lattice_graph_final_03_mas_rigido.json",
+  "ruta_volume_grid": "resultados_1U_masa_acoplada\\beams\\stl_03_mas_rigido_1174g_54.754mm\\volume_grid_final_03_mas_rigido.json",
+  "n_celdas_volumen": 118485
+}

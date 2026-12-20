@@ -1,0 +1,12 @@
+{
+  "id": "final_01_mas_ligero",
+  "TipoGeometria": "lattice_beams",
+  "ok": true,
+  "volumen_mm3": 132937.94,
+  "n_nodos": 473,
+  "n_beams": 912,
+  "ruta_stl": "resultados_1U_masa_acoplada\\beams\\stl_01_mas_ligero_161g_48321.563mm\\final_01_mas_ligero.stl",
+  "ruta_grafo": "resultados_1U_masa_acoplada\\beams\\stl_01_mas_ligero_161g_48321.563mm\\lattice_graph_final_01_mas_ligero.json",
+  "ruta_volume_grid": "resultados_1U_masa_acoplada\\beams\\stl_01_mas_ligero_161g_48321.563mm\\volume_grid_final_01_mas_ligero.json",
+  "n_celdas_volumen": 19725
+}

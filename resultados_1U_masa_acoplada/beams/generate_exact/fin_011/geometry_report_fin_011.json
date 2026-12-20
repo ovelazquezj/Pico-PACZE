@@ -1,0 +1,12 @@
+{
+  "id": "fin_011",
+  "TipoGeometria": "lattice_beams",
+  "ok": true,
+  "volumen_mm3": 652608.5,
+  "n_nodos": 1556,
+  "n_beams": 3874,
+  "ruta_stl": null,
+  "ruta_grafo": "resultados_1U_masa_acoplada\\beams\\generate_exact\\fin_011\\lattice_graph_fin_011.json",
+  "ruta_volume_grid": "resultados_1U_masa_acoplada\\beams\\generate_exact\\fin_011\\volume_grid_fin_011.json",
+  "n_celdas_volumen": 81489
+}

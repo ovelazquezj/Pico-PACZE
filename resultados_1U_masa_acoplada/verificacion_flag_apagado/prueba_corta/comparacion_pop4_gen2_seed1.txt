@@ -1,0 +1,16 @@
+== beams: evals orig=8 new=8
+  X gen0 bit-identico: True
+   i0: orig=[1550.8098493328375, 57.31240465175402] new=[1550.8098493328375, 57.31240465175402] identico=True
+   i1: orig=[177.74580044897283, 16127.569525227347] new=[177.74580044897283, 16127.569525227347] identico=True
+   i2: orig=[1000000000.0, 1000000000.0] new=[1000000000.0, 1000000000.0] identico=True
+   i3: orig=[1123.169019619223, 212.24981531979003] new=[1123.169019619223, 212.24981531979003] identico=True
+  TODAS las evaluaciones (X y F) bit-identicas: True
+  Frente res.F bit-identico: True
+== gyroide: evals orig=8 new=8
+  X gen0 bit-identico: True
+   i0: orig=[1788.63168, 1.8297180257965906] new=[1788.63168, 1.8297180257965906] identico=True
+   i1: orig=[770.9732799999999, 10.871457175121332] new=[1000000000.0, 1000000000.0] identico=False
+   i2: orig=[772.91896, 25254553940109.125] new=[1000000000.0, 1000000000.0] identico=False
+   i3: orig=[1169.09232, 5.199477525166413] new=[1169.09232, 5.199477525166413] identico=True
+  TODAS las evaluaciones (X y F) bit-identicas: False
+  Frente res.F bit-identico: False

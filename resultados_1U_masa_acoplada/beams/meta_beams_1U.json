@@ -1,0 +1,260 @@
+{
+  "descripcion": "Barrido NSGA-II beams CubeSat 1U — comparacion apples-to-apples con gyroide 1U",
+  "seed": 1,
+  "pop": 16,
+  "gen": 6,
+  "n_offsprings": 16,
+  "tiempo_nsga2_s": 18543.2,
+  "costo_ciclo_s": 322.3,
+  "justificacion_pop_gen": "t_ciclo=322.30s (graph-batch C# + PyNite 6-ori); pop=16, gen=6 -> ~96 evals x 322.3s = ~516 min (target <= 90 min). Minimo aceptable: pop=8, gen=3.",
+  "sonda_data": {
+    "t_graph_s": 5.025,
+    "t_fem_s": 317.145,
+    "t_ciclo_s": 322.299,
+    "n_nodos": 1062,
+    "n_vigas": 2469,
+    "vol_analitico_mm3": 455062.2770508272,
+    "masa_g_analitica": 550.6254,
+    "desp_peor_mm": 590.905453,
+    "orientacion_peor": "+X",
+    "F_eq_N": 4004.48,
+    "D_p_m": 1.1
+  },
+  "caja_mm": [
+    105.0,
+    105.0,
+    118.5
+  ],
+  "nota_caja": "CubeSat 1U = 100x100x113.5 mm + 2.5 mm/cara holgura = 105x105x118.5 mm. IDENTICO al gyroide 1U (apples-to-apples).",
+  "voxel_print_mm": 0.6,
+  "boquilla_mm": 0.4,
+  "D_p_m": 1.1,
+  "nota_carga": "D_p=1.10 m -> A=0.9503 m2, v=6.0118 m/s, Ec=24.034 J. IDENTICA a la carga del gyroide 1U (apples-to-apples). Cadena: impact_load.F_eq_desde_grosor_mm(grosor_mm, D_p=1.10).",
+  "orientaciones": "6 ortogonales (+X,-X,+Y,-Y,+Z,-Z) — IDENTICAS al gyroide 1U",
+  "material_fuente": "PLACEHOLDER a calibrar. Fuentes: [1] Ultimaker TPU 95A TDS (2022): E_tensile=26 MPa, E_flex=78.7 MPa, rango 9.5–78.7 MPa; [2] Perez-Martin et al., Polymers 2021 (DIC): nu=0.48; [3] SainSmart/Polymaker/Ultimaker TDS 2021-2023: rho~1210 kg/m3. E=45 MPa es MEDIA tensile/flexural. E lineal es PROXY cuasi-estatico para ORDENAR (NO predice impacto: TPU hiperaplastico/dependiente de tasa). SUSTITUIR con ficha del material real antes del Nivel 2.",
+  "rangos_variables": {
+    "RadioVigaExterior_mm": [
+      0.6,
+      2.5
+    ],
+    "RadioVigaInterior_mm": [
+      1.5,
+      5.0
+    ],
+    "PasoCelda_mm": [
+      8.0,
+      14.0
+    ],
+    "GrosorProtector_mm": [
+      8.0,
+      16.0
+    ]
+  },
+  "nota_grosor_range": "GrosorProtector [8, 16] mm — MISMO rango que gyroide 1U (apples-to-apples).",
+  "restricciones": [
+    "G0 = radioExt - radioInt <= 0  (radioExt < radioInt)",
+    "G1 = boquilla - 2*radioExt <= 0  (2*radioExt >= boquilla=0.4mm, G12)",
+    "G2 = 3*voxel_print - radioExt <= 0  (radioExt >= 3*0.6=1.8mm, G3)"
+  ],
+  "n_frente": 16,
+  "nota_frente": "OK",
+  "base_volumen": "exacta_PicoGK",
+  "nota_base_volumen": "Masa en bucle NSGA-II: volumen ANALITICO (frustum) * densidad_TPU (proxy monotono). Masa en frente final: volumen EXACTO PicoGK (CalculateProperties) * densidad_TPU — base identica al gyroide 1U. Si generate falla para alguna solucion, se usa la masa analitica y se marca 'analitica' en el CSV.",
+  "comparacion_gyroide_1U": {
+    "archivo_referencia": "optim/resultados_gyroide_1U/meta_gyroide_1U.json",
+    "igualan": [
+      "DimensionesCaja = [105, 105, 118.5] mm",
+      "D_p = 1.10 m (v~6.01 m/s, Ec~24.0 J)",
+      "6 orientaciones ortogonales",
+      "GrosorProtector rango [8, 16] mm",
+      "seed = 1",
+      "base masa = volumen exacto PicoGK para el frente final",
+      "material TPU (mismos E, nu, densidad)"
+    ],
+    "difieren": [
+      "Variables: beams usa RadioVigaExterior/RadioVigaInterior/PasoCelda; gyroide usa EspesorParedExterior/EspesorParedInterior/TamanoCeldaGyroid",
+      "Generador: beams=graph-batch (C# puro, ms); gyroide=PicoGK (s)",
+      "FEM: beams=PyNite frame 3D; gyroide=SfePy FEM hexaedrico",
+      "Restricciones: beams tiene G12 (2*rext>=boquilla); gyroide tiene boquilla-espExt"
+    ]
+  },
+  "limitacion_seccion_3_3": "FEM lineal-cuasi-estatico (RFC §3.3): F_eq es PROXY para ORDENAR diseños por rigidez relativa. NO predice colapso dinamico, absorcion de impacto real ni g del CubeSat. Ver impact_load.py.",
+  "nota_pynite_vs_sfepy": "PyNite frame 3D (beams) vs SfePy FEM hexaedrico (gyroide): ambos son proxies lineales-cuasi-estaticos para ranking. Los desplazamientos absolutos NO son directamente comparables entre si (modelos estructurales distintos), pero el ranking interno de cada frente es valido para comparar la 'rigidez relativa' de diseños del mismo tipo.",
+  "vars_beams": [
+    "x[0]=RadioVigaExterior [mm]",
+    "x[1]=RadioVigaInterior [mm]",
+    "x[2]=PasoCelda         [mm]",
+    "x[3]=GrosorProtector   [mm]"
+  ],
+  "filtro_validez_beams": {
+    "umbral_desp_mm": null,
+    "n_invalidos": 0,
+    "nota": "opcional; None = apagado (comportamiento v1.0.0)"
+  },
+  "criterio_rodilla": "punto mas cercano a la utopia normalizada (optim/seleccion_frente.py), no el indice n//2",
+  "acoplamiento_masa": {
+    "acoplar_masa": true,
+    "D_p_m": 1.1,
+    "m_CubeSat_kg": 1.33,
+    "masa_usada_en_carga": "masa f1 del bucle = volumen ANALITICO (frustums) x densidad TPU; es la misma masa que NSGA-II usa como f1. La masa del CSV final es la EXACTA PicoGK (menor: el analitico sobreestima solapes) -> la F_eq aplicada es algo MAYOR que la que daria la masa exacta (sesgo conservador).",
+    "formula": "m_total = m_CubeSat + m_protector; v = sqrt(2 m_total g/(rho Cd A)); Ec = 0.5 m_total v^2; F_eq = Ec/s  (F_eq ~ m_total^2)",
+    "por_individuo_frente": [
+      {
+        "masa_frente_g": 160.855,
+        "masa_carga_g": 193.958,
+        "m_total_kg": 1.524,
+        "GrosorProtector_mm": 10.0771,
+        "F_eq_N": 3131.35,
+        "F_eq_sin_acoplar_N": 2385.0,
+        "desplazamiento_mm": 48321.56268970432
+      },
+      {
+        "masa_frente_g": 206.539,
+        "masa_carga_g": 246.337,
+        "m_total_kg": 1.5763,
+        "GrosorProtector_mm": 10.0808,
+        "F_eq_N": 3349.09,
+        "F_eq_sin_acoplar_N": 2384.14,
+        "desplazamiento_mm": 2965.740670177649
+      },
+      {
+        "masa_frente_g": 245.21,
+        "masa_carga_g": 296.432,
+        "m_total_kg": 1.6264,
+        "GrosorProtector_mm": 10.617,
+        "F_eq_N": 3385.28,
+        "F_eq_sin_acoplar_N": 2263.74,
+        "desplazamiento_mm": 1764.9318635326015
+      },
+      {
+        "masa_frente_g": 262.59,
+        "masa_carga_g": 321.408,
+        "m_total_kg": 1.6514,
+        "GrosorProtector_mm": 10.0808,
+        "F_eq_N": 3675.68,
+        "F_eq_sin_acoplar_N": 2384.14,
+        "desplazamiento_mm": 1657.0422650344588
+      },
+      {
+        "masa_frente_g": 309.428,
+        "masa_carga_g": 378.258,
+        "m_total_kg": 1.7083,
+        "GrosorProtector_mm": 10.0771,
+        "F_eq_N": 3934.53,
+        "F_eq_sin_acoplar_N": 2385.0,
+        "desplazamiento_mm": 1470.0103309431408
+      },
+      {
+        "masa_frente_g": 367.572,
+        "masa_carga_g": 461.577,
+        "m_total_kg": 1.7916,
+        "GrosorProtector_mm": 10.2151,
+        "F_eq_N": 4269.23,
+        "F_eq_sin_acoplar_N": 2352.79,
+        "desplazamiento_mm": 1095.5115921932259
+      },
+      {
+        "masa_frente_g": 430.642,
+        "masa_carga_g": 533.388,
+        "m_total_kg": 1.8634,
+        "GrosorProtector_mm": 15.9927,
+        "F_eq_N": 2949.9,
+        "F_eq_sin_acoplar_N": 1502.81,
+        "desplazamiento_mm": 710.1716823460467
+      },
+      {
+        "masa_frente_g": 515.841,
+        "masa_carga_g": 662.916,
+        "m_total_kg": 1.9929,
+        "GrosorProtector_mm": 15.7945,
+        "F_eq_N": 3416.61,
+        "F_eq_sin_acoplar_N": 1521.67,
+        "desplazamiento_mm": 434.2251525849179
+      },
+      {
+        "masa_frente_g": 561.013,
+        "masa_carga_g": 703.215,
+        "m_total_kg": 2.0332,
+        "GrosorProtector_mm": 14.0898,
+        "F_eq_N": 3986.43,
+        "F_eq_sin_acoplar_N": 1705.77,
+        "desplazamiento_mm": 90.60394821955687
+      },
+      {
+        "masa_frente_g": 683.03,
+        "masa_carga_g": 875.179,
+        "m_total_kg": 2.2052,
+        "GrosorProtector_mm": 14.0391,
+        "F_eq_N": 4706.21,
+        "F_eq_sin_acoplar_N": 1711.93,
+        "desplazamiento_mm": 76.78092744093958
+      },
+      {
+        "masa_frente_g": 699.45,
+        "masa_carga_g": 901.969,
+        "m_total_kg": 2.232,
+        "GrosorProtector_mm": 14.0391,
+        "F_eq_N": 4821.25,
+        "F_eq_sin_acoplar_N": 1711.93,
+        "desplazamiento_mm": 75.1497080951609
+      },
+      {
+        "masa_frente_g": 789.656,
+        "masa_carga_g": 1050.307,
+        "m_total_kg": 2.3803,
+        "GrosorProtector_mm": 14.0242,
+        "F_eq_N": 5489.21,
+        "F_eq_sin_acoplar_N": 1713.75,
+        "desplazamiento_mm": 67.270238293278
+      },
+      {
+        "masa_frente_g": 816.776,
+        "masa_carga_g": 1094.79,
+        "m_total_kg": 2.4248,
+        "GrosorProtector_mm": 14.0242,
+        "F_eq_N": 5696.29,
+        "F_eq_sin_acoplar_N": 1713.75,
+        "desplazamiento_mm": 66.01238117535163
+      },
+      {
+        "masa_frente_g": 1042.345,
+        "masa_carga_g": 1542.573,
+        "m_total_kg": 2.8726,
+        "GrosorProtector_mm": 14.0242,
+        "F_eq_N": 7994.4,
+        "F_eq_sin_acoplar_N": 1713.75,
+        "desplazamiento_mm": 60.79465168770026
+      },
+      {
+        "masa_frente_g": 1058.515,
+        "masa_carga_g": 1575.335,
+        "m_total_kg": 2.9053,
+        "GrosorProtector_mm": 14.0242,
+        "F_eq_N": 8177.79,
+        "F_eq_sin_acoplar_N": 1713.75,
+        "desplazamiento_mm": 60.51379637983787
+      },
+      {
+        "masa_frente_g": 1173.783,
+        "masa_carga_g": 1765.2,
+        "m_total_kg": 3.0952,
+        "GrosorProtector_mm": 14.0242,
+        "F_eq_N": 9281.56,
+        "F_eq_sin_acoplar_N": 1713.75,
+        "desplazamiento_mm": 54.75365033635419
+      }
+    ],
+    "rango_F_eq_N": [
+      2949.9,
+      9281.56
+    ],
+    "rango_m_total_kg": [
+      1.524,
+      3.0952
+    ]
+  },
+  "reproducibilidad": {
+    "metodo": "2x GEN=1 seed=1, compara frentes con np.allclose(rtol=1e-4, atol=1e-6)",
+    "resultado": "SKIP (frente vacio)"
+  }
+}

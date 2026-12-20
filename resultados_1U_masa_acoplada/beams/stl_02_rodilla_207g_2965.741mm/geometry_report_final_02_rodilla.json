@@ -1,0 +1,12 @@
+{
+  "id": "final_02_rodilla",
+  "TipoGeometria": "lattice_beams",
+  "ok": true,
+  "volumen_mm3": 170693.34,
+  "n_nodos": 772,
+  "n_beams": 1540,
+  "ruta_stl": "resultados_1U_masa_acoplada\\beams\\stl_02_rodilla_207g_2965.741mm\\final_02_rodilla.stl",
+  "ruta_grafo": "resultados_1U_masa_acoplada\\beams\\stl_02_rodilla_207g_2965.741mm\\lattice_graph_final_02_rodilla.json",
+  "ruta_volume_grid": "resultados_1U_masa_acoplada\\beams\\stl_02_rodilla_207g_2965.741mm\\volume_grid_final_02_rodilla.json",
+  "n_celdas_volumen": 24322
+}

@@ -1,0 +1,157 @@
+{
+  "beams": {
+    "v1": {
+      "n": 16,
+      "masa_g": [
+        159.983,
+        835.619
+      ],
+      "desp_mm": [
+        19.4501,
+        33894.9
+      ],
+      "F_eq_N": [
+        1503.5731300729415,
+        2644.2387729353454
+      ],
+      "grosor_mm": [
+        9.0892,
+        15.9846
+      ],
+      "rodilla_utopia": {
+        "masa_g": 234.084,
+        "desp_mm": 1958.75
+      },
+      "rodilla_n_medios": {
+        "masa_g": 487.187,
+        "desp_mm": 266.514
+      }
+    },
+    "acoplada": {
+      "n": 16,
+      "masa_g": [
+        160.855,
+        1173.78
+      ],
+      "desp_mm": [
+        54.7537,
+        48321.6
+      ],
+      "F_eq_N": [
+        2949.9,
+        9281.56
+      ],
+      "m_total_kg": [
+        1.5239580000000001,
+        3.0952
+      ],
+      "grosor_mm": [
+        10.0771,
+        15.9927
+      ],
+      "n_desp_mayor_1e3": 6,
+      "rodilla_utopia": {
+        "masa_g": 206.539,
+        "desp_mm": 2965.74,
+        "x": {
+          "RadioVigaExterior": "1.8185",
+          "RadioVigaInterior": "2.4467",
+          "PasoCelda": "11.0294",
+          "GrosorProtector": "10.0808"
+        }
+      }
+    },
+    "v1_reescalado_posthoc": {
+      "factor_desp": [
+        1.2550451355582566,
+        2.6513119187975573
+      ],
+      "desp_mm": [
+        51.568281951804366,
+        42539.62936523355
+      ],
+      "n_siguen_no_dominados": 15,
+      "dominados_masa_g": [
+        582.0
+      ]
+    }
+  },
+  "gyroide": {
+    "v1": {
+      "n": 12,
+      "masa_g": [
+        597.779,
+        1499.86
+      ],
+      "desp_mm": [
+        1.5816,
+        30.7711
+      ],
+      "F_eq_N": [
+        1515.0703230074412,
+        2816.9593003860737
+      ],
+      "grosor_mm": [
+        8.5319,
+        15.8633
+      ],
+      "rodilla_utopia": {
+        "masa_g": 823.962,
+        "desp_mm": 5.61967
+      },
+      "rodilla_n_medios": {
+        "masa_g": 821.338,
+        "desp_mm": 5.81886
+      }
+    },
+    "acoplada": {
+      "n": 7,
+      "masa_g": [
+        513.418,
+        1419.02
+      ],
+      "desp_mm": [
+        6.78779,
+        42.206
+      ],
+      "F_eq_N": [
+        5744.01,
+        7015.53
+      ],
+      "m_total_kg": [
+        1.8434180000000002,
+        2.74902
+      ],
+      "grosor_mm": [
+        8.0381,
+        15.224
+      ],
+      "n_desp_mayor_1e3": 0,
+      "rodilla_utopia": {
+        "masa_g": 953.48,
+        "desp_mm": 16.6031,
+        "x": {
+          "EspesorParedExterior": "2.0949",
+          "EspesorParedInterior": "5.0156",
+          "TamanoCeldaGyroid": "7.6276",
+          "GrosorProtector": "10.0985"
+        }
+      }
+    },
+    "v1_reescalado_posthoc": {
+      "factor_desp": [
+        2.1009281886149584,
+        4.527168081632653
+      ],
+      "desp_mm": [
+        7.160169037910204,
+        64.64787138468975
+      ],
+      "n_siguen_no_dominados": 10,
+      "dominados_masa_g": [
+        636.5,
+        703.5
+      ]
+    }
+  }
+}
