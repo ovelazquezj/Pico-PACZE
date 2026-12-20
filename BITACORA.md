@@ -25,12 +25,11 @@ Cambios hechos con aprobación del autor, con commit y push a main. No hay relea
   | F_eq (N) | 1504–2644 → 2950–9282 | 1515–2817 → 5744–7016 |
 
   La carga sube de 1.3 a 5.4 veces y el orden del frente casi no cambia: re-escalando v1.0.0, solo quedan dominados 1 punto de beams y 2 de gyroide. En beams, la carga usa la masa analítica (de 1.2 a 1.5 veces la exacta), un sesgo conservador.
-- **Finalistas de ensayo:** el gyroide pasa a ser la rodilla acoplada, **934 g** (masa de malla del STL), con 16.6 mm de desplazamiento proxy y F_eq = 7016 N. El beams **sigue siendo el de v1.0.0 (487 g)**: la rodilla acoplada por utopía (204 g, 2966 mm) es casi tan flexible como el más ligero.
-- **Con la masa acoplada cambia la velocidad de impacto:** v = 6.01·√(m_total/1.33). Da unos 7.8 m/s (h ≈ 3.1 m) para el gyroide y unos 7.0 m/s (h ≈ 2.5 m) para el beams de 487 g. Se anotó en el protocolo de `finalistas_ensayo/`.
+- **Finalistas de ensayo:** el gyroide pasa a ser la rodilla acoplada, **934 g** (masa de malla del STL), con 16.6 mm de desplazamiento proxy y F_eq = 7016 N. En beams, la rodilla por utopía lineal (204 g, 2966 mm) era casi tan flexible como el más ligero. **Decisión del autor: normalizar el desplazamiento en log10** (`log_f2=True` en `seleccion_frente.py`, solo en beams). El beams pasa a ser el punto de **550 g** de malla (561 g de bucle), con 90.6 mm y F_eq = 3986 N.
+- **Con la masa acoplada cambia la velocidad de impacto:** v = 6.01·√(m_total/1.33). Da unos 7.8 m/s (h ≈ 3.1 m) para el gyroide y unos 7.2 m/s (h ≈ 2.6 m) para el beams de 550 g. Se anotó en el protocolo de `finalistas_ensayo/`.
 - **Gotcha:** dos procesos PicoGK en paralelo se interfieren (escriben el mismo `PicoGK.log`) y provocan cierres de dotnet. Las corridas con PicoGK van de una en una.
 
 ### Pendiente
-- **Criterio de rodilla para beams:** el de utopía con normalización lineal elige un diseño muy flexible porque los desplazamientos abarcan tres órdenes de magnitud. Hay que decidirlo antes de imprimir el beams.
 - **Umbral de conectividad del filtro (95 %):** puede descartar diseños válidos (uno de 94.8 % con 27 mm).
 - **Altura de las pruebas de caída:** decidir si se usa la misma altura para las dos piezas o la velocidad propia de cada una con masa acoplada.
 - **TPU:** se mantienen los valores de referencia hasta elegir el filamento; entonces se toman E y ρ de su ficha y se recalculan las masas y los desplazamientos (decisión del autor).
