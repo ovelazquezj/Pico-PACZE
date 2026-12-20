@@ -121,10 +121,11 @@ def cargar_volume_grid(path: str) -> tuple[np.ndarray, np.ndarray]:
 # Cuando el volume_grid queda unido solo por aristas/vertices, la matriz de
 # rigidez es casi singular y SfePy (ScipyDirect) devuelve 1e12-1e13 mm sin
 # fallar. Esos individuos se marcan como NO validos (ver NOTA_resultados.md en
-# optim/resultados_gyroide_1U/). Umbrales:
+# optim/resultados_gyroide_1U/). El unico criterio es el desplazamiento
+# (decision del autor, 2026-12-20): la conectividad por caras se sigue calculando
+# como diagnostico, pero no invalida (un umbral de 95 % descartaba disenos validos
+# y no detectaba un mecanismo de 1e21 mm con la malla conexa al 100 %).
 UMBRAL_DESP_MM          = 1.0e3   # desplazamiento fisico maximo admisible [mm]
-UMBRAL_FRAC_COMPONENTE  = 0.95    # fraccion minima de celdas en el componente
-                                  # principal conexo POR CARAS
 
 
 def fraccion_componente_caras(points: np.ndarray, hexas: np.ndarray) -> tuple[float, int]:
@@ -333,10 +334,6 @@ def evaluar_gyroide(
 
     # --- Filtro de validez (mecanismo) ---
     motivos = []
-    if frac_comp < UMBRAL_FRAC_COMPONENTE:
-        motivos.append(f"malla no conexa por caras: componente principal "
-                       f"{frac_comp:.1%} < {UMBRAL_FRAC_COMPONENTE:.0%} "
-                       f"({n_comp} componentes)")
     if not (desp_peor <= UMBRAL_DESP_MM):   # tambien atrapa NaN
         motivos.append(f"desplazamiento {desp_peor:.4g} mm > {UMBRAL_DESP_MM:.0g} mm "
                        f"(sistema casi singular)")
