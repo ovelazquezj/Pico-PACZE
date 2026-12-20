@@ -30,7 +30,7 @@ Cambios hechos con aprobación del autor, con commit y push a main. No hay relea
 - **Gotcha:** dos procesos PicoGK en paralelo se interfieren (escriben el mismo `PicoGK.log`) y provocan cierres de dotnet. Las corridas con PicoGK van de una en una.
 
 ### Pendiente
-- **Filtro de validez del gyroide:** **decisión del autor (2026-12-20): solo el desplazamiento > 1e3 mm invalida**; la conectividad por caras queda como diagnóstico. Se vuelve a correr el gyroide acoplado (en curso); al terminar se revisa si cambia la rodilla de `finalistas_ensayo/` y la altura de la serie B.
+- **Filtro de validez del gyroide:** **decisión del autor (2026-12-20): solo el desplazamiento > 1e3 mm invalida**; la conectividad por caras queda como diagnóstico. **Falta volver a correr el gyroide acoplado** con esta regla: se lanzó el 2026-12-20 y se detuvo por decisión del autor en la generación 1 de 5. El NSGA-II no guarda puntos de control, así que hay que empezar de cero (unas 3 h, sin otro proceso PicoGK en paralelo). Los resultados en git son los de la regla anterior. Al terminar se revisa si cambia la rodilla de `finalistas_ensayo/` y la altura de la serie B.
 - **TPU:** se mantienen los valores de referencia hasta elegir el filamento; entonces se toman E y ρ de su ficha y se recalculan las masas y los desplazamientos (decisión del autor).
 - Commit de todos estos cambios y decidir si salen como nueva versión (v1.1.0).
 - Fase 3 (abajo), sin cambios.
