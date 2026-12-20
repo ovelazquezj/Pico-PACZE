@@ -338,8 +338,9 @@ def exportar_finalistas(cfg: dict, F_arr: np.ndarray, X_arr: np.ndarray,
     caja     = cfg["caja"]
     boquilla = float(cfg.get("boquilla", BOQUILLA))
 
-    # Rodilla = punto mas cercano a la utopia normalizada (seleccion_frente.py)
-    idxs = indices_finalistas(F_arr[:n_frente])
+    # Rodilla = punto mas cercano a la utopia normalizada, desplazamiento en log10
+    # (seleccion_frente.py; el desplazamiento beams abarca varios ordenes de magnitud)
+    idxs = indices_finalistas(F_arr[:n_frente], log_f2=True)
 
     print(f"  Exportando {len(idxs)} STL finalistas a {out_dir}/")
 
@@ -658,7 +659,7 @@ def main(argv=None):
 
         # Anotaciones finalistas
         if n_frente >= 3:
-            idx_rod = indice_rodilla(F_final[:n_frente])
+            idx_rod = indice_rodilla(F_final[:n_frente], log_f2=True)
             for idx, lbl in [(0, "mas ligero"), (idx_rod, "rodilla"),
                              (n_frente - 1, "mas rigido")]:
                 plt.annotate(lbl,
@@ -805,7 +806,7 @@ def main(argv=None):
         "n_invalidos": len(problem.invalidos),
         "nota": "opcional; None = apagado (comportamiento v1.0.0)",
     }
-    meta["criterio_rodilla"] = ("punto mas cercano a la utopia normalizada "
+    meta["criterio_rodilla"] = ("punto mas cercano a la utopia normalizada, desplazamiento en log10 "
                                 "(optim/seleccion_frente.py), no el indice n//2")
     if args.acoplar_masa:
         acop = {
