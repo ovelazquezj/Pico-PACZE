@@ -93,7 +93,12 @@ porque la máquina estaba cargada con otros trabajos. Los resultados no dependen
 - Rodilla gyroide: espExt 2.0949, espInt 5.0156, celda 7.6276, grosor 10.0985 mm. Volumen STL
   771 913 mm³.
 - Rodilla beams: rExt 1.8185, rInt 2.4467, paso 11.0294, grosor 10.0808 mm. Volumen STL 168 482 mm³.
-- **Advertencia sobre la rodilla beams:** su desplazamiento proxy (2966 mm) supera el umbral de
+- **Rodilla beams con desplazamiento en log10 (decisión del autor, 2026-12-20):** el punto 8 del
+  frente, 561 g de bucle / **550 g de malla STL** y 90.6 mm (F_eq = 3986 N), en
+  `beams/stl_02_rodilla_log_561g_90.604mm/`. Es la que pasa a `finalistas_ensayo/`.
+  `optim/run_beams_1U.py` ya usa `log_f2=True` en `seleccion_frente.py`. La carpeta
+  `stl_02_rodilla_207g_2965.741mm/` es la rodilla con normalización lineal y queda como registro.
+- **Advertencia (histórica) sobre la rodilla beams lineal:** su desplazamiento proxy (2966 mm) supera el umbral de
   1e3 mm. El rango de desplazamiento del frente beams abarca tres órdenes de magnitud, y la
   normalización lineal lleva la «rodilla» al tramo ligero y flexible. Ese diseño es casi tan blando
   como el más ligero. Antes de imprimirlo para una prueba de caída, conviene que el autor confirme el

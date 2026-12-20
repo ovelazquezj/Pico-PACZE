@@ -5,20 +5,20 @@ Dos piezas para **imprimir y ensayar físicamente** (Nivel 2). Cada una es la **
 que los proxies lineales **no pueden** predecir: la desaceleración real (g) del CubeSat y
 si la zona colapsa de forma controlada.
 
-> **Nota — finalistas en transición (2026-12-20).** El gyroide ya es la **rodilla del frente
-> con masa acoplada** (`resultados_1U_masa_acoplada/gyroide/`): la carga de impacto usa
-> CubeSat + carcasa, la rodilla se elige por **distancia a la utopía** normalizada y la masa
-> oficial es la del **volumen de la malla del STL**. El beams **sigue siendo la rodilla de
-> v1.0.0** (487 g, sin acoplamiento): la rodilla por utopía del frente acoplado de beams
-> (204 g, 2966 mm de desplazamiento proxy) es casi tan flexible como el diseño más ligero y
-> queda pendiente de que el autor confirme el criterio para beams. Historia del gyroide:
-> 2691 g (pre-fix, inválido) → 789 g (frente corregido de v1.0.0) → 934 g (frente acoplado).
+> **Nota — finalistas del frente con masa acoplada (2026-12-20).** Las dos piezas son la
+> **rodilla de su frente con masa acoplada** (`resultados_1U_masa_acoplada/`): la carga de
+> impacto usa CubeSat + carcasa, la rodilla es el punto más cercano a la **utopía**
+> normalizada y la masa oficial es la del **volumen de la malla del STL**. En beams, el
+> desplazamiento se normaliza en **log10** porque abarca tres órdenes de magnitud; con la
+> escala lineal la rodilla caía en un diseño de 204 g y 2966 mm, casi tan blando como el más
+> ligero. Historia: gyroide 2691 g (pre-fix, inválido) → 789 g (v1.0.0 corregido) → 934 g;
+> beams 487 g (v1.0.0, sin acoplar) → 550 g.
 
 ## Contenido
 
 | Carpeta | Pieza | STL |
 |---|---|---|
-| `beams_rodilla/` | Lattice de beams, rodilla | `beams_rodilla_487g.stl` (84.8 MB) |
+| `beams_rodilla/` | Lattice de beams, rodilla | `beams_rodilla_550g.stl` (124.8 MB) |
 | `gyroide_rodilla/` | Gyroide TPMS, rodilla | `gyroide_rodilla_934g.stl` (104.3 MB) |
 
 Cada carpeta incluye `params.json` (genotipo exacto, reproducible con el generador) y
@@ -28,12 +28,12 @@ Cada carpeta incluye `params.json` (genotipo exacto, reproducible con el generad
 
 | | Beams rodilla | Gyroide rodilla |
 |---|---|---|
-| Masa (volumen × densidad TPU 1210 kg/m³) | **487 g** | **934 g** (volumen de la malla del STL; ver nota abajo) |
+| Masa (volumen × densidad TPU 1210 kg/m³) | **550 g** (volumen de la malla del STL) | **934 g** (volumen de la malla del STL; ver nota abajo) |
 | Cavidad (CubeSat + 2.5 mm/cara) | 105×105×118.5 mm | 105×105×118.5 mm |
-| Espesor de banda (GrosorProtector) | 12.27 mm | 10.10 mm |
-| Geometría | viga Ø ext **3.95 mm** → int 5.23 mm; celda 10.96 mm; ortogonal | pared ext **2.09 mm** → int 5.02 mm; celda gyroide 7.63 mm |
-| Resolución voxel del STL | 0.658 mm | 0.69 mm |
-| Desplazamiento proxy (peor caso) | 266 mm (PyNite frame, carga sin acoplar) | 16.6 mm (SfePy hex, carga acoplada F_eq = 7016 N) |
+| Espesor de banda (GrosorProtector) | 14.09 mm | 10.10 mm |
+| Geometría | viga Ø ext **3.68 mm** → int 4.89 mm; celda 11.06 mm; ortogonal | pared ext **2.09 mm** → int 5.02 mm; celda gyroide 7.63 mm |
+| Resolución voxel del STL | 0.612 mm | 0.69 mm |
+| Desplazamiento proxy (peor caso) | 90.6 mm (PyNite frame, carga acoplada F_eq = 3986 N) | 16.6 mm (SfePy hex, carga acoplada F_eq = 7016 N) |
 
 > **Nota de masa del gyroide.** La masa oficial es la del volumen de la malla del STL
 > (771 913 mm³ × 1210 kg/m³ = **934 g**, voxel 0.69 mm). Las otras cifras del mismo genotipo:
@@ -41,18 +41,21 @@ Cada carpeta incluye `params.json` (genotipo exacto, reproducible con el generad
 > `geometry_report.json` (ocupación `bIsInside` a 2 mm). Para el ensayo, pesa además la pieza
 > impresa. El generador nombró el STL `final_02_rodilla.stl`; se renombró y las rutas del
 > `geometry_report.json` son relativas al repositorio.
+>
+> **Masa del beams:** 454 655 mm³ de malla × 1210 kg/m³ = **550 g**; el bucle y el
+> `geometry_report.json` dan 561 g (volumen exacto PicoGK, 463 647 mm³).
 
 > Recordatorio: los desplazamientos proxy **NO son comparables entre rutas** ni predicen
 > el impacto real (ver `comparacion/CONCLUSIONES.md`). La masa **sí** es comparable: con
-> la rodilla gyroide acoplada (934 g), el beams de v1.0.0 (487 g) pesa ~1.9× menos. (La cifra
+> las rodillas acopladas, el beams (550 g) pesa ~1.7× menos que el gyroide (934 g). (La cifra
 > "~5.5× menos" de la primera versión era un artefacto del bug del gyroide.)
 
 ## Imprimibilidad
 
 Ambas piezas **pasan la verificación** de extrusión (rasgo más fino ≫ boquilla 0.4 mm):
-viga Ø3.95 mm y pared 2.09 mm. Notas prácticas:
+viga Ø3.68 mm y pared 2.09 mm. Notas prácticas:
 
-- **STL pesados (85 y 104 MB):** el slicer puede tardar en cargar/seccionar. Usa una
+- **STL pesados (125 y 104 MB):** el slicer puede tardar en cargar/seccionar. Usa una
   máquina con RAM suficiente; considera "simplify/repair" solo si el slicer lo pide (la
   malla ya es manifold por construcción OpenVDB, no requiere reparación).
 - **Material:** TPU ~95A (las propiedades del evaluador son de referencia "a calibrar";
@@ -77,7 +80,7 @@ El proxy ORDENA; el ensayo MIDE. Plan mínimo reproducible:
    fiel: descenso real con el paracaídas D_p≈1.10 m.
    **Con masa acoplada** (lo que cae es CubeSat + carcasa), la velocidad terminal con el mismo
    paracaídas sube: v = 6.01·√(m_total/1.33). Gyroide de 934 g → m_total 2.26 kg, **v ≈ 7.8 m/s,
-   h ≈ 3.1 m**; beams de 487 g → 1.82 kg, **v ≈ 7.0 m/s, h ≈ 2.5 m**. Definir antes del ensayo si
+   h ≈ 3.1 m**; beams de 550 g → 1.88 kg, **v ≈ 7.2 m/s, h ≈ 2.6 m**. Definir antes del ensayo si
    se compara a la misma altura (misma v) o a la v propia de cada pieza.
 3. **Mediciones:** g pico del CubeSat, en **varias orientaciones** (las 6 caras + una
    esquina) y **varias repeticiones** por orientación (dispersión).

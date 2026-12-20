@@ -1,9 +1,12 @@
 {
   "id": "final_02_rodilla",
+  "TipoGeometria": "lattice_beams",
   "ok": true,
-  "volumen_mm3": 402633.75,
-  "n_nodos": 1206,
-  "n_beams": 2877,
-  "ruta_stl": "optim/../resultados_beams_1U/stl_02_rodilla_487g_266.514mm/final_02_rodilla.stl",
-  "ruta_grafo": "optim/../resultados_beams_1U/stl_02_rodilla_487g_266.514mm/lattice_graph_final_02_rodilla.json"
+  "volumen_mm3": 463647.2,
+  "n_nodos": 1556,
+  "n_beams": 3874,
+  "ruta_stl": "finalistas_ensayo/beams_rodilla/beams_rodilla_550g.stl",
+  "ruta_grafo": null,
+  "ruta_volume_grid": null,
+  "n_celdas_volumen": 56721
 }
