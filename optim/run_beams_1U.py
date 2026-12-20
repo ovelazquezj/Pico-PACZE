@@ -41,6 +41,7 @@ import csv
 import time
 import subprocess
 import math
+import argparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -64,6 +65,7 @@ from evaluator_beams_mo import desplazamiento_max_mo
 from evaluator import cargar_grafo, volumen_analitico_mm3
 from impact_load import F_eq_desde_grosor_mm
 from tpu_material import TPU
+from seleccion_frente import indices_finalistas, indice_rodilla
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")   # raiz del proyecto
@@ -168,7 +170,12 @@ def medir_costo_sonda(cfg: dict) -> tuple:
     t_fem0 = time.time()
     try:
         g      = cargar_grafo(graph_path)
-        F_eq_N = F_eq_desde_grosor_mm(SONDA_GROSOR, D_p=D_p)
+        if cfg.get("_acoplar_masa", False):
+            m_sonda_g = volumen_analitico_mm3(g) * TPU.densidad_g_mm3
+            F_eq_N = F_eq_desde_grosor_mm(SONDA_GROSOR, D_p=D_p,
+                                          masa_protector_kg=m_sonda_g / 1000.0)
+        else:
+            F_eq_N = F_eq_desde_grosor_mm(SONDA_GROSOR, D_p=D_p)
         peor_desp, resultados, ori_peor = desplazamiento_max_mo(g, F_eq_N, None)
         t_fem = time.time() - t_fem0
         masa_g = volumen_analitico_mm3(g) * TPU.densidad_g_mm3
@@ -331,13 +338,8 @@ def exportar_finalistas(cfg: dict, F_arr: np.ndarray, X_arr: np.ndarray,
     caja     = cfg["caja"]
     boquilla = float(cfg.get("boquilla", BOQUILLA))
 
-    if n_frente >= 3:
-        idxs = [(0, "01_mas_ligero"), (n_frente // 2, "02_rodilla"),
-                (n_frente - 1, "03_mas_rigido")]
-    elif n_frente == 2:
-        idxs = [(0, "01_mas_ligero"), (1, "02_mas_rigido")]
-    else:
-        idxs = [(0, "01_unico")]
+    # Rodilla = punto mas cercano a la utopia normalizada (seleccion_frente.py)
+    idxs = indices_finalistas(F_arr[:n_frente])
 
     print(f"  Exportando {len(idxs)} STL finalistas a {out_dir}/")
 
@@ -430,7 +432,7 @@ def verificar_reproducibilidad(cfg: dict, seed: int = SEED):
 
     Fs = []
     for run in [1, 2]:
-        bridge_repro = os.path.join(HERE, f"bridge_beams_1U_repro{run}")
+        bridge_repro = f"{cfg['bridge_dir']}_repro{run}"
         cfg_r = dict(cfg, bridge_dir=bridge_repro)
         prob  = ProtectorProblemBeams1U(cfg_r)
         res   = minimize(prob, make_algo(), ("n_gen", 1), seed=seed, verbose=False)
@@ -461,11 +463,37 @@ def verificar_reproducibilidad(cfg: dict, seed: int = SEED):
 # MAIN
 # ---------------------------------------------------------------------------
 
-def main():
-    os.makedirs(OUT_DIR, exist_ok=True)
+def _parse_args(argv=None):
+    ap = argparse.ArgumentParser(description="NSGA-II beams CubeSat 1U")
+    ap.add_argument("--acoplar-masa", action="store_true",
+                    help="Suma la masa f1 del individuo a la del CubeSat en la "
+                         "cadena de carga (m_total en v y Ec). Default: apagado.")
+    ap.add_argument("--pop", type=int, default=None,
+                    help="Fija pop (omite el dimensionado por sonda).")
+    ap.add_argument("--gen", type=int, default=None,
+                    help="Fija gen (omite el dimensionado por sonda).")
+    ap.add_argument("--out-dir", default=None,
+                    help=f"Carpeta de salida (default {OUT_DIR}).")
+    ap.add_argument("--bridge-dir", default=None,
+                    help="Carpeta del puente (default optim/bridge_beams_1U).")
+    ap.add_argument("--umbral-desp-mm", type=float, default=None,
+                    help="Filtro OPCIONAL: individuo con desp_peor > umbral se "
+                         "penaliza como restriccion. Default: apagado.")
+    ap.add_argument("--sin-repro", action="store_true",
+                    help="Omite la verificacion de reproducibilidad (PASO 7).")
+    return ap.parse_args(argv)
+
+
+def main(argv=None):
+    args = _parse_args(argv)
+    out_dir_run = os.path.abspath(args.out_dir) if args.out_dir else OUT_DIR
+    os.makedirs(out_dir_run, exist_ok=True)
 
     cfg = build_cfg_beams_1U(
-        bridge_dir=os.path.join(HERE, "bridge_beams_1U")
+        bridge_dir=(os.path.abspath(args.bridge_dir) if args.bridge_dir
+                    else os.path.join(HERE, "bridge_beams_1U")),
+        acoplar_masa=args.acoplar_masa,
+        umbral_desp_mm=args.umbral_desp_mm,
     )
 
     print("=" * 72)
@@ -475,7 +503,9 @@ def main():
     print(f"  voxel_print={VOXEL_PRINT} mm  boquilla={BOQUILLA} mm")
     print(f"  GrosorProtector: {GROSOR_RANGE} mm (MISMO que gyroide 1U)")
     print(f"  Seed: {SEED} (MISMA que gyroide 1U)")
-    print(f"  Salida: {OUT_DIR}")
+    if args.acoplar_masa:
+        print("  ACOPLAMIENTO MASA->CARGA: ON (m_total = m_CubeSat + masa_f1_individuo)")
+    print(f"  Salida: {out_dir_run}")
     print("=" * 72)
 
     # -----------------------------------------------------------------------
@@ -502,6 +532,10 @@ def main():
     # PASO 2: Dimensionar pop/gen
     # -----------------------------------------------------------------------
     pop, gen = dimensionar_pop_gen(t_ciclo)
+    if args.pop is not None:
+        pop = args.pop
+    if args.gen is not None:
+        gen = args.gen
     n_off    = pop
     est_min  = t_ciclo * pop * gen / 60.0
 
@@ -565,7 +599,7 @@ def main():
     if n_frente > 0 and F_arr is not None:
         print(f"\n[PASO 5] Recalculando volumen exacto PicoGK para {n_frente} soluciones del frente...")
         ids_frente = [f"fin_{i:03d}" for i in range(n_frente)]
-        masas_exactas = recalcular_volumen_exacto(cfg, X_arr, OUT_DIR, ids_frente)
+        masas_exactas = recalcular_volumen_exacto(cfg, X_arr, out_dir_run, ids_frente)
 
         # Reemplazar masa en F_arr si se obtuvo exitosamente
         F_arr_exacto = F_arr.copy()
@@ -588,25 +622,34 @@ def main():
     # PASO 4 cont: CSV + PNG con masa final
     # -----------------------------------------------------------------------
     if n_frente > 0 and F_final is not None:
-        print(f"\n[PASO 4 cont] Guardando resultados en {OUT_DIR}...")
+        print(f"\n[PASO 4 cont] Guardando resultados en {out_dir_run}...")
 
         # CSV — con masa exacta PicoGK
-        csv_path = os.path.join(OUT_DIR, "frente_pareto_beams_1U.csv")
+        csv_path = os.path.join(out_dir_run, "frente_pareto_beams_1U.csv")
         with open(csv_path, "w", newline="", encoding="utf-8") as cf:
             w = csv.writer(cf)
-            w.writerow(["masa_g", "desplazamiento_mm",
-                        "RadioVigaExterior", "RadioVigaInterior",
-                        "PasoCelda", "GrosorProtector",
-                        "base_masa"])
+            cab = ["masa_g", "desplazamiento_mm",
+                   "RadioVigaExterior", "RadioVigaInterior",
+                   "PasoCelda", "GrosorProtector",
+                   "base_masa"]
+            if args.acoplar_masa:
+                cab += ["masa_carga_g", "m_total_kg", "F_eq_N"]
+            w.writerow(cab)
             for i in range(n_frente):
                 base_i = "exacta" if (masas_exactas and masas_exactas[i] is not None) else "analitica"
-                w.writerow([f"{F_final[i,0]:.6g}", f"{F_final[i,1]:.6g}",
-                            *[f"{v:.4f}" for v in X_arr[i]],
-                            base_i])
+                fila = [f"{F_final[i,0]:.6g}", f"{F_final[i,1]:.6g}",
+                        *[f"{v:.4f}" for v in X_arr[i]],
+                        base_i]
+                if args.acoplar_masa:
+                    m_c = float(F_arr[i, 0])   # masa analitica usada como f1 y en la carga
+                    feq = F_eq_desde_grosor_mm(float(X_arr[i, 3]), D_p=D_P_1U,
+                                               masa_protector_kg=m_c / 1000.0)
+                    fila += [f"{m_c:.6g}", f"{1.33 + m_c/1000.0:.6g}", f"{feq:.6g}"]
+                w.writerow(fila)
         print(f"  CSV: {csv_path}")
 
         # PNG
-        png_path = os.path.join(OUT_DIR, "frente_pareto_beams_1U.png")
+        png_path = os.path.join(out_dir_run, "frente_pareto_beams_1U.png")
         plt.figure(figsize=(9, 6))
         sc = plt.scatter(F_final[:, 0], F_final[:, 1],
                          c="tab:blue", s=80, zorder=3, label="Frente Pareto (beams 1U)")
@@ -615,7 +658,7 @@ def main():
 
         # Anotaciones finalistas
         if n_frente >= 3:
-            idx_rod = n_frente // 2
+            idx_rod = indice_rodilla(F_final[:n_frente])
             for idx, lbl in [(0, "mas ligero"), (idx_rod, "rodilla"),
                              (n_frente - 1, "mas rigido")]:
                 plt.annotate(lbl,
@@ -757,7 +800,51 @@ def main():
         ],
     }
 
-    meta_path = os.path.join(OUT_DIR, "meta_beams_1U.json")
+    meta["filtro_validez_beams"] = {
+        "umbral_desp_mm": args.umbral_desp_mm,
+        "n_invalidos": len(problem.invalidos),
+        "nota": "opcional; None = apagado (comportamiento v1.0.0)",
+    }
+    meta["criterio_rodilla"] = ("punto mas cercano a la utopia normalizada "
+                                "(optim/seleccion_frente.py), no el indice n//2")
+    if args.acoplar_masa:
+        acop = {
+            "acoplar_masa": True,
+            "D_p_m": D_P_1U,
+            "m_CubeSat_kg": 1.33,
+            "masa_usada_en_carga": (
+                "masa f1 del bucle = volumen ANALITICO (frustums) x densidad TPU; es la "
+                "misma masa que NSGA-II usa como f1. La masa del CSV final es la EXACTA "
+                "PicoGK (menor: el analitico sobreestima solapes) -> la F_eq aplicada es "
+                "algo MAYOR que la que daria la masa exacta (sesgo conservador)."
+            ),
+            "formula": "m_total = m_CubeSat + m_protector; v = sqrt(2 m_total g/(rho Cd A)); "
+                       "Ec = 0.5 m_total v^2; F_eq = Ec/s  (F_eq ~ m_total^2)",
+        }
+        if n_frente > 0 and F_arr is not None:
+            filas = []
+            for i in range(n_frente):
+                m_c = float(F_arr[i, 0])
+                gr  = float(X_arr[i, 3])
+                feq = F_eq_desde_grosor_mm(gr, D_p=D_P_1U, masa_protector_kg=m_c / 1000.0)
+                feq0 = F_eq_desde_grosor_mm(gr, D_p=D_P_1U)
+                filas.append({
+                    "masa_frente_g": round(float(F_final[i, 0]), 3),
+                    "masa_carga_g": round(m_c, 3),
+                    "m_total_kg": round(1.33 + m_c / 1000.0, 4),
+                    "GrosorProtector_mm": round(gr, 4),
+                    "F_eq_N": round(feq, 2),
+                    "F_eq_sin_acoplar_N": round(feq0, 2),
+                    "desplazamiento_mm": float(F_final[i, 1]),
+                })
+            acop["por_individuo_frente"] = filas
+            acop["rango_F_eq_N"] = [min(f["F_eq_N"] for f in filas),
+                                    max(f["F_eq_N"] for f in filas)]
+            acop["rango_m_total_kg"] = [min(f["m_total_kg"] for f in filas),
+                                        max(f["m_total_kg"] for f in filas)]
+        meta["acoplamiento_masa"] = acop
+
+    meta_path = os.path.join(out_dir_run, "meta_beams_1U.json")
     with open(meta_path, "w", encoding="utf-8") as mf:
         json.dump(meta, mf, indent=2, ensure_ascii=False)
     print(f"  meta: {meta_path}")
@@ -773,18 +860,20 @@ def main():
     # -----------------------------------------------------------------------
     if n_frente > 0 and F_final is not None:
         print("\n[PASO 6] Exportando STL de finalistas...")
-        exportar_finalistas(cfg, F_final, X_arr, OUT_DIR, n_frente)
+        exportar_finalistas(cfg, F_final, X_arr, out_dir_run, n_frente)
 
     # -----------------------------------------------------------------------
     # PASO 7: Reproducibilidad
     # -----------------------------------------------------------------------
-    repro_ok = verificar_reproducibilidad(cfg, seed=SEED)
+    repro_ok = (None if args.sin_repro
+                else verificar_reproducibilidad(cfg, seed=SEED))
 
     # Actualizar meta con resultado de reproducibilidad
     meta["reproducibilidad"] = {
         "metodo":    "2x GEN=1 seed=1, compara frentes con np.allclose(rtol=1e-4, atol=1e-6)",
         "resultado": ("PASS" if repro_ok is True else
-                      "FAIL" if repro_ok is False else "SKIP (frente vacio)"),
+                      "FAIL" if repro_ok is False else
+                      ("OMITIDA (--sin-repro)" if args.sin_repro else "SKIP (frente vacio)")),
     }
     with open(meta_path, "w", encoding="utf-8") as mf:
         json.dump(meta, mf, indent=2, ensure_ascii=False)
@@ -798,8 +887,8 @@ def main():
     print(f"  Costo/ciclo:  {t_ciclo:.2f}s  |  pop={pop}  gen={gen}  "
           f"~{pop*gen} evals  ~{est_min:.0f} min")
     print(f"  Reproducibilidad: {meta['reproducibilidad']['resultado']}")
-    print(f"  CSV:  {os.path.join(OUT_DIR, 'frente_pareto_beams_1U.csv')}")
-    print(f"  PNG:  {os.path.join(OUT_DIR, 'frente_pareto_beams_1U.png')}")
+    print(f"  CSV:  {os.path.join(out_dir_run, 'frente_pareto_beams_1U.csv')}")
+    print(f"  PNG:  {os.path.join(out_dir_run, 'frente_pareto_beams_1U.png')}")
     print(f"  Meta: {meta_path}")
     print(f"  Gyroide ref: {os.path.join(HERE, 'resultados_gyroide_1U', 'meta_gyroide_1U.json')}")
     print("=" * 72)

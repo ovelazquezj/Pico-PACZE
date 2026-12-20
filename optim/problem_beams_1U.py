@@ -101,7 +101,10 @@ class ProtectorProblemBeams1U(Problem):
         xu = np.array([cfg["radioExt"][1], cfg["radioInt"][1],
                        cfg["paso"][1],     cfg["grosor"][1]])
 
-        super().__init__(n_var=4, n_obj=2, n_ieq_constr=3, xl=xl, xu=xu)
+        self.invalidos = []   # descartados por el umbral de desplazamiento (opcional)
+        # G3 = umbral de desplazamiento OPCIONAL (cfg['_umbral_desp_mm'], default
+        # None = apagado). Con G3=0 un individuo valido no altera la CV.
+        super().__init__(n_var=4, n_obj=2, n_ieq_constr=4, xl=xl, xu=xu)
 
     def _evaluate(self, X, out, *args, **kwargs):
         cfg       = self.cfg
@@ -116,6 +119,11 @@ class ProtectorProblemBeams1U(Problem):
         D_p         = float(cfg.get("_D_p", D_P_1U))
         orientaciones = cfg.get("orientaciones", None)   # None = 6 ortogonales
         topologia   = cfg.get("topologia", "ortogonal")
+        # Acoplamiento masa->carga (opcional; default False = comportamiento v1.0.0).
+        # Si True, la masa f1 del individuo (analitica, la misma del bucle) se suma
+        # a la del CubeSat en la cadena de carga: m_total = m_CubeSat + m_protector.
+        acoplar_masa = bool(cfg.get("_acoplar_masa", False))
+        umbral_desp  = cfg.get("_umbral_desp_mm", None)
 
         # 1) Construir batch para esta generacion
         ids, batch = [], []
@@ -163,14 +171,14 @@ class ProtectorProblemBeams1U(Problem):
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
             print(f"  [beams 1U gen {self.gen}] graph-batch fallo: {exc}")
             out["F"] = np.full((n, 2), _BIG, dtype=float)
-            out["G"] = np.zeros((n, 3), dtype=float)
+            out["G"] = np.zeros((n, 4), dtype=float)
             self.gen += 1
             return
         t_graph = time.time() - t_graph_start
 
         # 3) Objetivos + restricciones por individuo
         F = np.full((n, 2), _BIG, dtype=float)
-        G = np.zeros((n, 3), dtype=float)
+        G = np.zeros((n, 4), dtype=float)
 
         for k, iid in enumerate(ids):
             rext, rint, paso, grosor = (float(v) for v in X[k])
@@ -197,11 +205,22 @@ class ProtectorProblemBeams1U(Problem):
                     masa = vol * TPU.densidad_g_mm3
 
                     # f2: desplazamiento peor caso (6 orientaciones, F_eq con D_p=1.10)
-                    F_eq_N = F_eq_desde_grosor_mm(grosor, D_p=D_p)
+                    if acoplar_masa:
+                        F_eq_N = F_eq_desde_grosor_mm(
+                            grosor, D_p=D_p, masa_protector_kg=masa / 1000.0)
+                    else:
+                        F_eq_N = F_eq_desde_grosor_mm(grosor, D_p=D_p)
                     peor_desp, resultados, ori_peor = desplazamiento_max_mo(
                         g, F_eq_N, orientaciones
                     )
 
+                    if umbral_desp is not None and not (peor_desp <= float(umbral_desp)):
+                        G[k, 3] = 1.0
+                        self.invalidos.append({"id": iid, "masa_g": masa,
+                                               "desp_peor_mm": peor_desp})
+                        print(f"  [b1U g{self.gen} i{k}] NO VALIDO: desp={peor_desp:.4g}mm "
+                              f"> umbral {umbral_desp} mm -> penalizado")
+                        continue
                     F[k, 0] = masa
                     F[k, 1] = peor_desp
 
@@ -222,7 +241,9 @@ class ProtectorProblemBeams1U(Problem):
         self.gen += 1
 
 
-def build_cfg_beams_1U(bridge_dir: str | None = None) -> dict:
+def build_cfg_beams_1U(bridge_dir: str | None = None,
+                       acoplar_masa: bool = False,
+                       umbral_desp_mm: float | None = None) -> dict:
     """Configuracion del dominio 1U para ProtectorProblemBeams1U.
 
     Todos los parametros son iguales al gyroide 1U salvo las variables propias de beams.
@@ -242,4 +263,6 @@ def build_cfg_beams_1U(bridge_dir: str | None = None) -> dict:
         "orientaciones": None,       # None = 6 ortogonales (igual que gyroide)
         "topologia":    "ortogonal",
         "_D_p":         D_P_1U,      # D_p=1.10 m (igual que gyroide 1U)
+        "_acoplar_masa": acoplar_masa,  # masa protector -> carga (default False)
+        "_umbral_desp_mm": umbral_desp_mm,  # filtro opcional (default None = apagado)
     }

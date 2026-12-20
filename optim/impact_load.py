@@ -49,6 +49,7 @@ def calcular_carga(
     Cd:       float = _CD,
     rho_aire: float = _RHO_AIR,
     g:        float = _G,
+    masa_protector_kg: float = 0.0,
 ) -> tuple[float, dict]:
     """Calcula F_eq en Newtons para una distancia de aplastamiento dada.
 
@@ -56,16 +57,28 @@ def calcular_carga(
         grosor_protector_m: distancia de aplastamiento disponible [m]
                             (= GrosorProtector_mm / 1000).
         m, D_p, Cd, rho_aire, g: parametros de la cadena (ver defaults arriba).
+        masa_protector_kg: masa de la carcasa protectora [kg] que cae junto con
+                            el CubeSat (acoplamiento masa->carga). Default 0.0
+                            = comportamiento original (solo el CubeSat). Si > 0,
+                            m_total = m + masa_protector_kg se usa tanto en la
+                            velocidad terminal v como en la energia Ec
+                            (paracaidas D_p fijo).
 
     Returns:
         (F_eq_N, info) donde info contiene los derivados intermedios.
     """
     if grosor_protector_m <= 0:
         raise ValueError(f"grosor_protector_m debe ser > 0, got {grosor_protector_m}")
+    if masa_protector_kg < 0:
+        raise ValueError(f"masa_protector_kg debe ser >= 0, got {masa_protector_kg}")
+
+    # Masa descendente: CubeSat + carcasa (acoplamiento opcional; con
+    # masa_protector_kg=0.0 se usa m tal cual -> resultado bit-identico al original).
+    m_total = m + masa_protector_kg if masa_protector_kg else m
 
     A   = math.pi * (D_p / 2.0) ** 2          # m^2  — area del paracaidas
-    v   = math.sqrt(2.0 * m * g / (rho_aire * Cd * A))  # m/s — velocidad terminal
-    Ec  = 0.5 * m * v**2                       # J    — energia cinetica
+    v   = math.sqrt(2.0 * m_total * g / (rho_aire * Cd * A))  # m/s — velocidad terminal
+    Ec  = 0.5 * m_total * v**2                 # J    — energia cinetica
     F_eq = Ec / grosor_protector_m             # N    — fuerza media equivalente
 
     info = {
@@ -75,7 +88,8 @@ def calcular_carga(
         "F_eq_N": F_eq,
         "grosor_protector_m": grosor_protector_m,
         "parametros": {
-            "m_kg": m, "D_p_m": D_p, "Cd": Cd,
+            "m_kg": m, "masa_protector_kg": masa_protector_kg,
+            "m_total_kg": m_total, "D_p_m": D_p, "Cd": Cd,
             "rho_aire_kg_m3": rho_aire, "g_m_s2": g,
         },
         "limitacion": LIMITACION,

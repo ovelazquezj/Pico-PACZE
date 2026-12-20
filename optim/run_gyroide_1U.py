@@ -39,6 +39,7 @@ import csv
 import time
 import subprocess
 import math
+import argparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -55,6 +56,7 @@ from pymoo.optimize import minimize
 
 from impact_load import F_eq_desde_grosor_mm
 from tpu_material import TPU
+from seleccion_frente import indices_finalistas, indice_rodilla
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _CS_DLL = os.path.join(HERE, "..", "ProtectorApp", "bin", "Release", "net9.0",
@@ -95,7 +97,7 @@ SONDA_PARAMS = {
 }
 
 
-def build_cfg_1U():
+def build_cfg_1U(acoplar_masa: bool = False, bridge_dir: str | None = None):
     """Configuracion del dominio 1U para problem_gyroide.ProtectorProblemGyroide."""
     return {
         "caja":         CAJA_1U,
@@ -107,12 +109,15 @@ def build_cfg_1U():
         "espInt":  ESP_INT_RANGE,
         "celda":   CELDA_RANGE,
         "grosor":  GROSOR_RANGE,
-        "bridge_dir": os.path.join(HERE, "bridge_gyroide_1U"),
+        "bridge_dir": bridge_dir or os.path.join(HERE, "bridge_gyroide_1U"),
         "cs_cmd":     ["dotnet", _CS_DLL],
         "orientaciones": None,         # 6 ortogonales
         # Parametro extra: override D_p para impact_load (no en problem_gyroide —
         # se pasa directamente en la llamada a F_eq_desde_grosor_mm)
         "_D_p": D_P_1U,
+        # Acoplamiento masa->carga (default False = comportamiento v1.0.0):
+        # m_total = m_CubeSat + masa f1 del individuo (volumen bIsInside x densidad).
+        "_acoplar_masa": acoplar_masa,
     }
 
 
@@ -137,17 +142,21 @@ class ProtectorProblemGyroide1U(Problem):
     def __init__(self, cfg: dict):
         self.cfg = cfg
         self.gen = 0
+        self.invalidos = []   # individuos descartados por el filtro de validez
 
         xl = np.array([cfg["espExt"][0], cfg["espInt"][0],
                        cfg["celda"][0],  cfg["grosor"][0]])
         xu = np.array([cfg["espExt"][1], cfg["espInt"][1],
                        cfg["celda"][1],  cfg["grosor"][1]])
 
-        super().__init__(n_var=4, n_obj=2, n_ieq_constr=3, xl=xl, xu=xu)
+        # G3 = filtro de validez (mecanismo / malla no conexa por caras): 0 si
+        # valido, 1 si no valido (con G<=0 factible, un valido no altera la CV).
+        super().__init__(n_var=4, n_obj=2, n_ieq_constr=4, xl=xl, xu=xu)
 
     def _evaluate(self, X, out, *args, **kwargs):
         cfg       = self.cfg
         n         = X.shape[0]
+        acoplar   = bool(cfg.get("_acoplar_masa", False))
         bridge    = cfg.get("bridge_dir", os.path.join(HERE, "bridge_gyroide_1U"))
         os.makedirs(bridge, exist_ok=True)
 
@@ -161,7 +170,7 @@ class ProtectorProblemGyroide1U(Problem):
         orientaciones = cfg.get("orientaciones", None)
 
         F  = np.full((n, 2), _BIG, dtype=float)
-        G  = np.zeros((n, 3), dtype=float)
+        G  = np.zeros((n, 4), dtype=float)
 
         for k in range(n):
             esp_ext, esp_int, celda, grosor = (float(v) for v in X[k])
@@ -228,7 +237,13 @@ class ProtectorProblemGyroide1U(Problem):
 
             # F_eq con D_p=1.10 m (override)
             try:
-                F_eq_N = F_eq_desde_grosor_mm(grosor, D_p=D_p)
+                if acoplar:
+                    # Misma masa que f1: volumen del report (bIsInside) x densidad
+                    m_prot_g = float(report["volumen_mm3"]) * TPU.densidad_g_mm3
+                    F_eq_N = F_eq_desde_grosor_mm(grosor, D_p=D_p,
+                                                  masa_protector_kg=m_prot_g / 1000.0)
+                else:
+                    F_eq_N = F_eq_desde_grosor_mm(grosor, D_p=D_p)
                 masa_g, desp_max, det = evaluar_gyroide(
                     geometry_report_path=rep_path,
                     F_eq_N=F_eq_N,
@@ -238,9 +253,22 @@ class ProtectorProblemGyroide1U(Problem):
                 t_total = time.time() - t_start
                 n_hexas = det.get("n_hexas", "?")
                 print(f"  [1U g{self.gen} i{k}] masa={masa_g:.3f}g "
-                      f"desp={desp_max:.4f}mm "
+                      f"desp={desp_max:.4f}mm F_eq={F_eq_N:.1f}N "
                       f"t_gen={t_gen:.1f}s t_total={t_total:.1f}s "
-                      f"n_hexas={n_hexas} ms_render={ms_render}")
+                      f"n_hexas={n_hexas} ms_render={ms_render} "
+                      f"comp_caras={det.get('frac_componente_caras', float('nan')):.3f}")
+                if not det.get("valido", True):
+                    # Filtro de validez: penalizar como restriccion + objetivo _BIG
+                    G[k, 3] = 1.0
+                    print(f"  [1U g{self.gen} i{k}] NO VALIDO -> penalizado: "
+                          f"{det.get('motivo_invalido')}")
+                    self.invalidos.append({
+                        "id": iid, "x": [esp_ext, esp_int, celda, grosor],
+                        "masa_g": masa_g, "desp_peor_mm": desp_max,
+                        "frac_componente_caras": det.get("frac_componente_caras"),
+                        "motivo": det.get("motivo_invalido"),
+                    })
+                    continue
                 F[k, 0] = masa_g
                 F[k, 1] = desp_max
             except Exception as exc:
@@ -268,6 +296,7 @@ def medir_costo_sonda(cfg: dict) -> tuple:
     voxel    = cfg["voxel"]
     paso_m   = cfg["paso_malla"]
     D_p      = cfg.get("_D_p", D_P_1U)
+    acoplar  = bool(cfg.get("_acoplar_masa", False))
 
     p = SONDA_PARAMS
     iid = "sonda_1U"
@@ -329,12 +358,20 @@ def medir_costo_sonda(cfg: dict) -> tuple:
     # FEM SfePy multi-orientacion
     t_fem0 = time.time()
     try:
-        F_eq_N = F_eq_desde_grosor_mm(p["grosor"], D_p=D_p)
+        if acoplar:
+            m_prot_g = float(report["volumen_mm3"]) * TPU.densidad_g_mm3
+            F_eq_N = F_eq_desde_grosor_mm(p["grosor"], D_p=D_p,
+                                          masa_protector_kg=m_prot_g / 1000.0)
+        else:
+            F_eq_N = F_eq_desde_grosor_mm(p["grosor"], D_p=D_p)
         masa_g, desp_max, det = evaluar_gyroide(
             geometry_report_path=rep_path,
             F_eq_N=F_eq_N,
             grosor_protector_mm=p["grosor"],
         )
+        if not det.get("valido", True):
+            print(f"  -> SONDA NO VALIDA (solo se usa para medir costo): "
+                  f"{det.get('motivo_invalido')}")
         t_fem = time.time() - t_fem0
         print(f"  -> FEM SfePy 6-ori: {t_fem:.1f}s  masa={masa_g:.3f}g  desp_peor={desp_max:.4f}mm")
         print(f"  -> n_nodos={det['n_nodos']}, n_hexas={det['n_hexas']}")
@@ -359,6 +396,10 @@ def medir_costo_sonda(cfg: dict) -> tuple:
         "masa_g":         det.get("masa_g"),
         "desp_peor_mm":   det.get("desp_peor_mm"),
         "orientacion_peor": det.get("orientacion_peor"),
+        "F_eq_N":         det.get("F_eq_N"),
+        "valido":         det.get("valido"),
+        "motivo_invalido": det.get("motivo_invalido"),
+        "frac_componente_caras": det.get("frac_componente_caras"),
     }
     return t_total, data
 
@@ -391,10 +432,32 @@ def dimensionar_pop_gen(t_ciclo_s: float) -> tuple[int, int]:
 # PASO 3: NSGA-II 1U
 # ---------------------------------------------------------------------------
 
-def main():
-    cfg = build_cfg_1U()
+def _parse_args(argv=None):
+    ap = argparse.ArgumentParser(description="NSGA-II gyroide CubeSat 1U")
+    ap.add_argument("--acoplar-masa", action="store_true",
+                    help="Suma la masa f1 del individuo a la del CubeSat en la "
+                         "cadena de carga (m_total en v y Ec). Default: apagado.")
+    ap.add_argument("--pop", type=int, default=None,
+                    help="Fija pop (omite el dimensionado por sonda).")
+    ap.add_argument("--gen", type=int, default=None,
+                    help="Fija gen (omite el dimensionado por sonda).")
+    ap.add_argument("--out-dir", default=None,
+                    help="Carpeta de salida (default optim/resultados_gyroide_1U).")
+    ap.add_argument("--bridge-dir", default=None,
+                    help="Carpeta del puente (default optim/bridge_gyroide_1U).")
+    ap.add_argument("--sin-finalistas", action="store_true",
+                    help="No exporta STL de finalistas (PASO 4).")
+    return ap.parse_args(argv)
 
-    out_dir = os.path.join(HERE, "resultados_gyroide_1U")
+
+def main(argv=None):
+    args = _parse_args(argv)
+    cfg = build_cfg_1U(acoplar_masa=args.acoplar_masa,
+                       bridge_dir=(os.path.abspath(args.bridge_dir)
+                                   if args.bridge_dir else None))
+
+    out_dir = (os.path.abspath(args.out_dir) if args.out_dir
+               else os.path.join(HERE, "resultados_gyroide_1U"))
     os.makedirs(out_dir, exist_ok=True)
 
     print("=" * 72)
@@ -403,6 +466,8 @@ def main():
     print(f"  voxel={VOXEL_1U} mm  paso_malla={PASO_MALLA_1U} mm")
     print(f"  D_p={D_P_1U} m -> v~6.01 m/s, Ec~24.0 J (paracaidas reconciliado)")
     print(f"  bridge: {cfg['bridge_dir']}")
+    if args.acoplar_masa:
+        print("  ACOPLAMIENTO MASA->CARGA: ON (m_total = m_CubeSat + masa_f1_individuo)")
     print("=" * 72)
 
     # -----------------------------------------------------------------------
@@ -416,7 +481,10 @@ def main():
         print("  Abortando. Verifica que dotnet y DLL esten disponibles.")
         return
 
-    if t_ciclo > PRESUPUESTO_MAX_CICLO_S:
+    if t_ciclo > PRESUPUESTO_MAX_CICLO_S and args.pop is not None and args.gen is not None:
+        print(f"\n  AVISO: {t_ciclo:.0f} s/ciclo > {PRESUPUESTO_MAX_CICLO_S} s, pero pop/gen "
+              f"fijados por argumento: se continua (la sonda solo informa el costo).")
+    elif t_ciclo > PRESUPUESTO_MAX_CICLO_S:
         print(f"\n  PRESUPUESTO EXCEDIDO: {t_ciclo:.0f} s/ciclo > {PRESUPUESTO_MAX_CICLO_S} s.")
         print("  Recomendacion: subir voxel y paso_malla antes de lanzar bucle.")
         print("  Ajustar VOXEL_1U y PASO_MALLA_1U en run_gyroide_1U.py y re-ejecutar.")
@@ -427,6 +495,10 @@ def main():
     # PASO 2: Dimensionar pop/gen
     # -----------------------------------------------------------------------
     pop, gen = dimensionar_pop_gen(t_ciclo)
+    if args.pop is not None:
+        pop = args.pop
+    if args.gen is not None:
+        gen = args.gen
     n_off = pop
     est_min = t_ciclo * pop * gen / 60.0
 
@@ -479,12 +551,20 @@ def main():
         csv_path = os.path.join(out_dir, "frente_pareto_gyroide_1U.csv")
         with open(csv_path, "w", newline="", encoding="utf-8") as cf:
             w = csv.writer(cf)
-            w.writerow(["masa_g", "desplazamiento_mm",
-                        "EspesorParedExterior", "EspesorParedInterior",
-                        "TamanoCeldaGyroid", "GrosorProtector"])
+            cab = ["masa_g", "desplazamiento_mm",
+                   "EspesorParedExterior", "EspesorParedInterior",
+                   "TamanoCeldaGyroid", "GrosorProtector"]
+            if args.acoplar_masa:
+                cab += ["m_total_kg", "F_eq_N"]
+            w.writerow(cab)
             for i in range(n_frente):
-                w.writerow([f"{F_arr[i,0]:.6g}", f"{F_arr[i,1]:.6g}",
-                            *[f"{v:.4f}" for v in X_arr[i]]])
+                fila = [f"{F_arr[i,0]:.6g}", f"{F_arr[i,1]:.6g}",
+                        *[f"{v:.4f}" for v in X_arr[i]]]
+                if args.acoplar_masa:
+                    feq = F_eq_desde_grosor_mm(float(X_arr[i, 3]), D_p=D_P_1U,
+                                               masa_protector_kg=F_arr[i, 0] / 1000.0)
+                    fila += [f"{1.33 + F_arr[i,0]/1000.0:.6g}", f"{feq:.6g}"]
+                w.writerow(fila)
         print(f"  CSV: {csv_path}")
 
         # PNG
@@ -497,7 +577,7 @@ def main():
         # Marcar finalistas
         if n_frente >= 3:
             # Mas ligero, rodilla (mitad), mas rigido
-            idx_rod = n_frente // 2
+            idx_rod = indice_rodilla(F_arr)
             for idx, lbl in [(0, "mas ligero"), (idx_rod, "rodilla"),
                              (n_frente-1, "mas rigido")]:
                 plt.annotate(lbl,
@@ -612,7 +692,46 @@ def main():
             "x[2]=TamanoCeldaGyroid    [mm]",
             "x[3]=GrosorProtector      [mm]",
         ],
+        "filtro_validez": {
+            "regla": (f"individuo NO valido si desp_peor > {1e3:g} mm o si el componente "
+                      f"principal conexo por CARAS de la malla de volumen < 95 % de las "
+                      f"celdas (mecanismo; SfePy devuelve 1e12-1e13 mm sin fallar). "
+                      f"Penalizacion: G3=1 (restriccion violada) y F=_BIG."),
+            "n_invalidos": len(problem.invalidos),
+            "invalidos": problem.invalidos,
+        },
+        "criterio_rodilla": ("punto mas cercano a la utopia normalizada "
+                             "(optim/seleccion_frente.py), no el indice n//2"),
     }
+    if args.acoplar_masa:
+        acop = {
+            "acoplar_masa": True,
+            "D_p_m": D_P_1U,
+            "m_CubeSat_kg": 1.33,
+            "masa_usada_en_carga": ("masa f1 del individuo = volumen_mm3 del "
+                                    "geometry_report (bIsInside 2 mm) x densidad TPU"),
+            "formula": "m_total = m_CubeSat + m_protector; v = sqrt(2 m_total g/(rho Cd A)); "
+                       "Ec = 0.5 m_total v^2; F_eq = Ec/s  (F_eq ~ m_total^2)",
+        }
+        if n_frente > 0 and F_arr is not None:
+            filas = []
+            for i in range(n_frente):
+                gr = float(X_arr[i, 3])
+                filas.append({
+                    "masa_g": round(float(F_arr[i, 0]), 3),
+                    "m_total_kg": round(1.33 + float(F_arr[i, 0]) / 1000.0, 4),
+                    "GrosorProtector_mm": round(gr, 4),
+                    "F_eq_N": round(F_eq_desde_grosor_mm(
+                        gr, D_p=D_P_1U, masa_protector_kg=float(F_arr[i, 0]) / 1000.0), 2),
+                    "F_eq_sin_acoplar_N": round(F_eq_desde_grosor_mm(gr, D_p=D_P_1U), 2),
+                    "desplazamiento_mm": float(F_arr[i, 1]),
+                })
+            acop["por_individuo_frente"] = filas
+            acop["rango_F_eq_N"] = [min(f["F_eq_N"] for f in filas),
+                                    max(f["F_eq_N"] for f in filas)]
+            acop["rango_m_total_kg"] = [min(f["m_total_kg"] for f in filas),
+                                        max(f["m_total_kg"] for f in filas)]
+        meta["acoplamiento_masa"] = acop
 
     meta_path = os.path.join(out_dir, "meta_gyroide_1U.json")
     with open(meta_path, "w", encoding="utf-8") as mf:
@@ -627,7 +746,7 @@ def main():
     # -----------------------------------------------------------------------
     # PASO 4: Finalistas STL (2-3 representativos del frente)
     # -----------------------------------------------------------------------
-    if n_frente > 0 and F_arr is not None:
+    if n_frente > 0 and F_arr is not None and not args.sin_finalistas:
         print("\n[PASO 4] Exportando STL de finalistas...")
         exportar_finalistas(cfg, F_arr, X_arr, out_dir, n_frente)
 
@@ -649,14 +768,8 @@ def exportar_finalistas(cfg, F_arr, X_arr, out_dir, n_frente):
     caja    = cfg["caja"]
     boquilla = cfg.get("boquilla", 0.4)
 
-    # Indices de finalistas: mas ligero (0), rodilla (n//2), mas rigido (n-1)
-    if n_frente >= 3:
-        idxs = [(0, "01_mas_ligero"), (n_frente // 2, "02_rodilla"),
-                (n_frente - 1, "03_mas_rigido")]
-    elif n_frente == 2:
-        idxs = [(0, "01_mas_ligero"), (1, "02_mas_rigido")]
-    else:
-        idxs = [(0, "01_unico")]
+    # Finalistas: mas ligero (0), rodilla (utopia normalizada), mas rigido (n-1)
+    idxs = indices_finalistas(F_arr[:n_frente])
 
     print(f"  Exportando {len(idxs)} finalistas a {out_dir}/")
 
@@ -748,7 +861,7 @@ def verificar_reproducibilidad(cfg, seed=SEED):
 
     Fs = []
     for run in [1, 2]:
-        bridge_repro = os.path.join(HERE, f"bridge_gyroide_1U_repro{run}")
+        bridge_repro = f"{cfg['bridge_dir']}_repro{run}"
         cfg_r = dict(cfg, bridge_dir=bridge_repro)
         prob  = ProtectorProblemGyroide1U(cfg_r)
         res   = minimize(prob, algorithm_fn(), ("n_gen", 1), seed=seed, verbose=False)

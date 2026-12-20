@@ -214,6 +214,8 @@ def main():
     print(f"  masa_g    = {masa_g:.4f} g")
     print(f"  desp_max  = {desp_max:.6f} mm  (orientacion peor: {ori_peor})")
     print(f"  Tiempo    : {dt:.2f} s")
+    if detalle.get("valido") is False:
+        print(f"  ** NO VALIDO (filtro de mecanismo): {detalle.get('motivo_invalido')}")
 
     # --- Reacciones (solo beams/PyNite, extraidas en tiempo de analisis) ---
     if tipo == "lattice_beams":

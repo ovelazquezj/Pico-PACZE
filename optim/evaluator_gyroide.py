@@ -116,6 +116,56 @@ def cargar_volume_grid(path: str) -> tuple[np.ndarray, np.ndarray]:
 
 
 # ---------------------------------------------------------------------------
+# 1b. Filtro de validez (mecanismo / malla no conexa por caras)
+# ---------------------------------------------------------------------------
+# Cuando el volume_grid queda unido solo por aristas/vertices, la matriz de
+# rigidez es casi singular y SfePy (ScipyDirect) devuelve 1e12-1e13 mm sin
+# fallar. Esos individuos se marcan como NO validos (ver NOTA_resultados.md en
+# optim/resultados_gyroide_1U/). Umbrales:
+UMBRAL_DESP_MM          = 1.0e3   # desplazamiento fisico maximo admisible [mm]
+UMBRAL_FRAC_COMPONENTE  = 0.95    # fraccion minima de celdas en el componente
+                                  # principal conexo POR CARAS
+
+
+def fraccion_componente_caras(points: np.ndarray, hexas: np.ndarray) -> tuple[float, int]:
+    """Fraccion de celdas en el mayor componente conexo por CARAS (6-vecindad).
+
+    Reconstruye los indices enteros (i, j, k) de cada celda desde su esquina
+    minima (nodo 0 del hexaedro, orden VTK) y une celdas que comparten cara.
+
+    Returns:
+        (fraccion_componente_principal, n_componentes)
+    """
+    n = len(hexas)
+    if n == 0:
+        return 0.0, 0
+    p0 = points[hexas[:, 0]]
+    spacing = float(points[hexas[0, 1], 0] - points[hexas[0, 0], 0])
+    ijk = np.rint((p0 - p0.min(axis=0)) / spacing).astype(np.int64)
+    idx = {tuple(c): q for q, c in enumerate(ijk.tolist())}
+
+    padre = list(range(n))
+
+    def _raiz(a):
+        while padre[a] != a:
+            padre[a] = padre[padre[a]]
+            a = padre[a]
+        return a
+
+    for q, (i, j, k) in enumerate(ijk.tolist()):
+        for vec in ((i + 1, j, k), (i, j + 1, k), (i, j, k + 1)):
+            r = idx.get(vec)
+            if r is not None:
+                a, b = _raiz(q), _raiz(r)
+                if a != b:
+                    padre[a] = b
+
+    raices = np.array([_raiz(q) for q in range(n)])
+    _, cuentas = np.unique(raices, return_counts=True)
+    return float(cuentas.max()) / n, int(len(cuentas))
+
+
+# ---------------------------------------------------------------------------
 # 2. Evaluador multi-orientacion
 # ---------------------------------------------------------------------------
 
@@ -223,6 +273,8 @@ def evaluar_gyroide(
     if len(hexas) == 0:
         raise ValueError("La malla hexaedrica esta vacia (0 hexaedros).")
 
+    frac_comp, n_comp = fraccion_componente_caras(points, hexas)
+
     # --- Fuerza de impacto ---
     if F_eq_N is None:
         if grosor_protector_mm is None:
@@ -279,8 +331,25 @@ def evaluar_gyroide(
                 'error': str(e),
             }
 
+    # --- Filtro de validez (mecanismo) ---
+    motivos = []
+    if frac_comp < UMBRAL_FRAC_COMPONENTE:
+        motivos.append(f"malla no conexa por caras: componente principal "
+                       f"{frac_comp:.1%} < {UMBRAL_FRAC_COMPONENTE:.0%} "
+                       f"({n_comp} componentes)")
+    if not (desp_peor <= UMBRAL_DESP_MM):   # tambien atrapa NaN
+        motivos.append(f"desplazamiento {desp_peor:.4g} mm > {UMBRAL_DESP_MM:.0g} mm "
+                       f"(sistema casi singular)")
+    if ori_peor is None:
+        motivos.append("ninguna orientacion resolvio")
+    valido = not motivos
+
     detalle = {
         'masa_g': masa_g,
+        'valido': valido,
+        'motivo_invalido': "; ".join(motivos) if motivos else None,
+        'frac_componente_caras': frac_comp,
+        'n_componentes_caras': n_comp,
         'volumen_mm3': volumen_mm3,
         'F_eq_N': F_eq_N,
         'n_nodos': len(points),

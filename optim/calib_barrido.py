@@ -109,9 +109,14 @@ def evaluar_con_feq(report_path: str, F_eq_N: float) -> float | None:
         else:
             # Para gyroide: soporta F_eq_N directamente
             from evaluator_gyroide import evaluar_gyroide
-            _, desp, _ = evaluar_gyroide(
+            _, desp, det = evaluar_gyroide(
                 report_path, F_eq_N=F_eq_N,
             )
+            if not det.get("valido", True):
+                # Filtro de validez (mecanismo): se trata como fallo
+                print(f"    NO VALIDO {os.path.basename(report_path)}: "
+                      f"{det.get('motivo_invalido')}")
+                return None
             return desp
     except Exception as exc:
         print(f"    WARN: evaluar_con_feq fallo para {os.path.basename(report_path)}: {exc}")
