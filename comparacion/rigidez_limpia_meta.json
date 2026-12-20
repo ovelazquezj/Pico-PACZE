@@ -6,7 +6,7 @@
   "nu": 0.48,
   "n_beams_evaluados": 4,
   "n_gyroide_evaluados": 4,
-  "t_total_min": 2.9,
+  "t_total_min": 4.7,
   "limitaciones": [
     "Solo 1 orientacion (+X): el peor caso puede ser distinto para cada diseno.",
     "Paso malla 5.5mm: paredes gyroide delgadas (~1.8mm del 598g) subresueltas (paso>2*espesor); locking posible.",

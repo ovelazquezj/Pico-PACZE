@@ -88,6 +88,10 @@ abarcando el rango real 598–1500 g. Resultado (`comparacion_rigidez_limpia.png
 | gyroide | **gyroid_824g** | **824** | **4.96** | 4305 |
 | gyroide | gyroid_1500g | 1500 | 1.49 | 7683 |
 
+Re-corrida del 19 dic 2026 con el código actual (`dotnet run --no-build`, volumen por
+ocupación `bIsInside_ocupacion_2mm` en los 4 `geometry_report` del gyroide): masas y
+desplazamientos **idénticos** a la tabla anterior; solo cambian los tiempos (total 4.7 min).
+
 Nota de malla: el gyroide es ahora TPMS poroso real. A 5.5 mm las paredes más delgadas
 (~1.8 mm del 598g) quedan subresueltas (paso > 2×espesor), pero SfePy convergió sin
 singularidades para los 4 diseños (desplazamientos 1.5–31 mm, ninguno absurdo >1e4 mm).

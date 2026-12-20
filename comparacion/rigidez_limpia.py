@@ -133,7 +133,7 @@ def _run_dotnet_generate(params: dict, out_dir: str) -> str:
         json.dump(params, f, indent=2)
 
     result = subprocess.run(
-        ['dotnet', 'run', '-c', 'Release', '--',
+        ['dotnet', 'run', '-c', 'Release', '--no-build', '--',
          'generate', params_path, out_dir],
         cwd=_APP,
         capture_output=True, text=True, timeout=300,
@@ -155,7 +155,7 @@ def _run_dotnet_gyroide(params: dict, out_dir: str) -> str:
         json.dump(params, f, indent=2)
 
     result = subprocess.run(
-        ['dotnet', 'run', '-c', 'Release', '--',
+        ['dotnet', 'run', '-c', 'Release', '--no-build', '--',
          'gyroide', params_path, out_dir],
         cwd=_APP,
         capture_output=True, text=True, timeout=600,

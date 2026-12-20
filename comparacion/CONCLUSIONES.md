@@ -28,6 +28,10 @@ No se puede declarar qué ruta es más rígida-por-gramo con proxies lineales:
   desplazamientos absolutos no comparables.
 - **Forzar el mismo solver NO lo arregla:** voxelizar los beams como continuo
   **sobreestima su rigidez ~6×** (beam de 832 g: 3.09 mm continuo vs **19.45 mm** frame).
+- **Cifras del demostrador (mismo SfePy hex, 5.5 mm, +X; gyroide del frente corregido,
+  re-corrido el 19 dic 2026):** beams 235/488/661/832 g → 29.8/12.6/10.4/3.09 mm; gyroide
+  598/684/824/1500 g → 30.8/14.8/4.96/1.49 mm. A masa comparable (~830 g) el continuo da
+  beams 3.09 mm vs gyroide 4.96 mm.
 - **El ganador se invierte según el modelo:** continuo → beams gana; frame → gyroide gana.
   Ninguno es inequívocamente correcto (un lattice impreso con nodos gruesos está entre
   frame y continuo).
@@ -70,8 +74,11 @@ controlada.
 en masa y la rigidez queda indecidida* — ninguna domina; decidir cuál protege mejor exige
 Nivel 2, no más simulación lineal.
 
-> Nota sobre el demostrador de rigidez (§2/§3): sus cifras de masa del gyroide son
-> PRE-fix (gyroide casi-macizo) y se moverían con el gyroide corregido. Pero su conclusión
-> —que el desplazamiento NO es cross-comparable porque el continuo sobreestima la rigidez
-> de los beams ~6× (un hecho beams-vs-beams, independiente del bug del gyroide)— SIGUE
-> en pie.
+> Nota sobre el demostrador de rigidez (§2/§3): una versión anterior de esta nota decía
+> que sus cifras de masa del gyroide eran PRE-fix. Se re-corrió `rigidez_limpia.py` el
+> 19 dic 2026 con el código actual (volumen por ocupación `bIsInside`, nivel-set corregido)
+> y los 4 gyroide del frente corregido (598/684/824/1500 g): masas y desplazamientos salen
+> **idénticos** a los ya publicados en `rigidez_limpia.csv` (solo cambian los tiempos), es
+> decir, el CSV ya era post-fix y la advertencia estaba desactualizada. La conclusión —el
+> desplazamiento NO es cross-comparable porque el continuo sobreestima la rigidez de los
+> beams ~6× (3.09 mm continuo vs 19.45 mm frame, hecho beams-vs-beams)— **sigue en pie**.
