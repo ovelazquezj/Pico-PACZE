@@ -2,11 +2,11 @@
   "id": "final_02_rodilla",
   "TipoGeometria": "tpms_gyroid",
   "ok": true,
-  "volumen_mm3": 623776,
+  "volumen_mm3": 805432,
   "volumen_metodo": "bIsInside_ocupacion_2mm",
-  "ruta_stl": "finalistas_ensayo/gyroide_rodilla/gyroide_rodilla_789g.stl",
+  "ruta_stl": "finalistas_ensayo/gyroide_rodilla/gyroide_rodilla_934g.stl",
   "ruta_volume_grid": "finalistas_ensayo/gyroide_rodilla/volume_grid_final_02_rodilla.json",
-  "n_celdas_volumen": 4217,
-  "ms_render": 3822,
-  "ms_volumen": 364
+  "n_celdas_volumen": 4880,
+  "ms_render": 23268,
+  "ms_volumen": 1409
 }
