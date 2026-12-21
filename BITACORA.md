@@ -43,6 +43,11 @@ Cambios hechos con aprobación del autor, con commit y push a main. No hay relea
 - **Frentes:** no se volvieron a correr. E es una escala global exacta; la densidad cambia F_eq menos de un 0.2 % entre puntos del frente, así que el orden no cambia. Las cifras de `resultados_*` quedan con los valores de referencia (E = 45 MPa, 1210 kg/m³).
 - **Efecto en el filtro de validez del gyroide:** el umbral de 1e3 mm se fijó con E = 45 MPa. Con E = 9.8 MPa, el más ligero del frente acoplado (184 mm) pasaría a unos 850 mm, cerca del umbral. Los mecanismos siguen en 1e13 mm o más, así que el filtro los separa igual, pero conviene revisar el umbral si se vuelve a correr.
 
+### Equipo de agentes (2026-12-21)
+- **Reintento de dotnet en el repo:** `optim/cs_run.py:run_cs` repite hasta 3 veces la llamada a ProtectorApp solo si sale con 0xC0000374 (el generador es determinista). Cubre las 14 llamadas de `optim/` y `comparacion/`; autoprueba con procesos falsos.
+- **Umbral del filtro de validez del gyroide: 1e3 → 1e6 mm (decisión del autor).** En 119 evaluaciones, el diseño físico más flexible da 184 mm con E = 45 (847 mm con E = 9.8, medido con SfePy; ~1121 mm con E(Z) = 7.4) y el mecanismo más pequeño 1.7e13 mm. Con 1e3, el más ligero del frente quedaba a 15 % del umbral y el filtro lo habría descartado con E(Z). Los 119 individuos se clasifican igual con 1e3 y con 1e6, así que las corridas publicadas no cambian. Alternativa anotada: el residuo de Newton de SfePy (7e-2 en mecanismos, 1e-12 en físicos), que exigiría cambiar `fea_sfepy.py`.
+- **Islas en los STL:** el STL de beams es una sola pieza cerrada. En el gyroide, 208 de las 209 islas son burbujas cerradas de un vóxel dentro del material (−2 mg en total); solo hay un cubito suelto de 0.7 mm en una esquina. La piel exterior tiene 166 aristas no-manifold en las esquinas del recorte contra la caja (`ProtectorGyroide.cs:240`). Propuesta, sin aplicar: limpiar el STL en Python antes de imprimir y revisarlo en Bambu Studio.
+
 ### Pendiente
 - Commit de todos estos cambios y decidir si salen como nueva versión (v1.1.0).
 - Fase 3 (abajo), sin cambios.

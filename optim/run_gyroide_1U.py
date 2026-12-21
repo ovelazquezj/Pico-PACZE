@@ -128,7 +128,7 @@ def build_cfg_1U(acoplar_masa: bool = False, bridge_dir: str | None = None):
 
 import numpy as np
 from pymoo.core.problem import Problem
-from evaluator_gyroide import evaluar_gyroide
+from evaluator_gyroide import evaluar_gyroide, UMBRAL_DESP_MM
 
 _BIG = 1.0e9
 
@@ -150,7 +150,7 @@ class ProtectorProblemGyroide1U(Problem):
         xu = np.array([cfg["espExt"][1], cfg["espInt"][1],
                        cfg["celda"][1],  cfg["grosor"][1]])
 
-        # G3 = filtro de validez (mecanismo, desplazamiento > 1e3 mm): 0 si
+        # G3 = filtro de validez (mecanismo, desplazamiento > UMBRAL_DESP_MM): 0 si
         # valido, 1 si no valido (con G<=0 factible, un valido no altera la CV).
         super().__init__(n_var=4, n_obj=2, n_ieq_constr=4, xl=xl, xu=xu)
 
@@ -694,7 +694,7 @@ def main(argv=None):
             "x[3]=GrosorProtector      [mm]",
         ],
         "filtro_validez": {
-            "regla": (f"individuo NO valido si desp_peor > {1e3:g} mm (mecanismo; SfePy "
+            "regla": (f"individuo NO valido si desp_peor > {UMBRAL_DESP_MM:g} mm (mecanismo; SfePy "
                       f"devuelve 1e12-1e13 mm sin fallar). La conectividad por caras se "
                       f"registra como diagnostico, sin invalidar. "
                       f"Penalizacion: G3=1 (restriccion violada) y F=_BIG."),

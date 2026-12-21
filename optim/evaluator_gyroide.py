@@ -125,7 +125,11 @@ def cargar_volume_grid(path: str) -> tuple[np.ndarray, np.ndarray]:
 # (decision del autor, 2026-12-20): la conectividad por caras se sigue calculando
 # como diagnostico, pero no invalida (un umbral de 95 % descartaba disenos validos
 # y no detectaba un mecanismo de 1e21 mm con la malla conexa al 100 %).
-UMBRAL_DESP_MM          = 1.0e3   # desplazamiento fisico maximo admisible [mm]
+# Umbral 1e6 mm (decision del autor, 2026-12-21; antes 1e3): entre los disenos
+# fisicos (max. 847 mm con E = 9.8 MPa; ~1121 mm con E(Z) = 7.4) y los mecanismos
+# (min. 1.7e13 mm) hay ~11 ordenes de magnitud. Con 1e3 el mas ligero del frente
+# quedaba a 15 % del umbral. Clasifica igual las corridas hechas con 1e3.
+UMBRAL_DESP_MM          = 1.0e6   # desplazamiento fisico maximo admisible [mm]
 
 
 def fraccion_componente_caras(points: np.ndarray, hexas: np.ndarray) -> tuple[float, int]:
