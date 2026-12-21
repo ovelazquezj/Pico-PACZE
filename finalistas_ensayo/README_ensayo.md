@@ -63,6 +63,13 @@ Cada carpeta incluye `params.json` (genotipo exacto, reproducible con el generad
 
 ## Imprimibilidad
 
+- **STL gyroide limpiado (2026-12-21):** se le quitaron 209 islas con
+  `python optim/limpiar_stl.py entrada.stl salida.stl` (208 burbujas cerradas de un vóxel dentro del
+  material y un cubito suelto de 0.7 mm en una esquina). Quedan 2 componentes, la piel exterior y la
+  de la cavidad; el volumen no cambia (642 284 mm³). Si se regenera el STL con `params.json`, hay que
+  volver a limpiarlo. La piel exterior conserva 166 aristas no-manifold en las esquinas del recorte
+  contra la caja: revisar en Bambu Studio si avisa o las repara. El STL de beams no tiene islas.
+
 Ambas piezas **pasan la verificación** de extrusión (rasgo más fino ≫ boquilla 0.4 mm):
 viga Ø3.68 mm y pared 2.15 mm. Notas prácticas:
 
