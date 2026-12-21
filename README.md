@@ -25,7 +25,7 @@ parachute descent from a balloon (see SRS-2 / RFC-001 rev2).
 thin and collapsible outside, thick and rigid inside). Regenerate with
 `documents/img/render_gallery.py`.*
 
-**Status:** v1.0.0, research software. Results come from simulation only (see
+**Status:** v1.1.0, research software. Results come from simulation only (see
 [Limitations](#limitations)). Developed with generative-AI assistance; see
 [`AI_DISCLOSURE.md`](AI_DISCLOSURE.md).
 
@@ -143,10 +143,13 @@ For setup and printing, read the runbook.
 - **No robust stiffness verdict between paths.** Beams (PyNite frame) and gyroid
   (SfePy continuum) are scored with different solvers; the winner flips with the
   model. Only **mass** is robustly comparable (see `comparacion/CONCLUSIONES.md`).
-- **Material data are placeholders.** TPU properties (E = 45 MPa, ν = 0.48,
-  ρ ≈ 1210 kg/m³) are literature references "to calibrate" against the actual filament.
-- **Obsolete gyroid results.** The gyroid finalist in `finalistas_ensayo/` and some
-  gyroid result folders predate two gyroid bug fixes (see `CHANGELOG.md`).
+- **Material data come from a data sheet, not from tests.** Since 1.1.0 the TPU uses
+  E = 9.8 MPa and ρ = 1220 kg/m³ from a commercial TPU 95A data sheet (ν = 0.48 from
+  the literature). Published fronts keep the reference values (E = 45 MPa,
+  1210 kg/m³); in the linear model E is an exact global scale, so their ranking holds.
+- **Obsolete gyroid results.** Some gyroid result folders predate two gyroid bug fixes
+  (see `CHANGELOG.md`); the gyroid test piece in `finalistas_ensayo/` was regenerated
+  in 1.1.0.
 - **Platforms.** Windows 64-bit and macOS on Apple Silicon (PicoGK runtime).
 
 ## How to cite
@@ -155,7 +158,7 @@ If you use this software, please cite it using the metadata in
 [`CITATION.cff`](CITATION.cff) (GitHub shows a "Cite this repository" button).
 
 > Velázquez Juárez, O. F. (2026). *Pico-PACZE: Programmable Asymmetric Crush Zone
-> Enclosure* (Version 1.0.0) [Computer software]. Zenodo.
+> Enclosure* (Version 1.1.0) [Computer software]. Zenodo.
 > https://doi.org/10.5281/zenodo.25403772
 
 The DOI above always resolves to the latest version. Source code:
