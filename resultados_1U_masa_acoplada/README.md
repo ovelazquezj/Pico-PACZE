@@ -116,6 +116,23 @@ python run_con_reintento.py optim/run_gyroide_1U.py --acoplar-masa --pop 12 --ge
     7016 N, con espExt 2.0949, espInt 5.0156, celda 7.6276 y grosor 10.0985 mm.
   - La segunda más cercana a la utopía es `g003_i002`: 775.2 g, 13.8 mm y 5894 N (distancia
     normalizada 0.225, contra 0.208 de la rodilla).
+  - **Comparación con `g003_i002` (2026-12-21, a petición del autor),** en
+    `gyroide/stl_alt_g003_i002_775g_13.809mm/` (espExt 2.5144, espInt 7.2632, celda 12.7978,
+    grosor 10.2159 mm; voxel de exportación 0.83 mm):
+
+    | | rodilla `g000_i007` | `g003_i002` |
+    |---|---|---|
+    | masa de malla STL | **777.2 g** (642 283 mm³) | **808.1 g** (667 840 mm³) |
+    | masa del bucle / de geometry_report | 703.5 / 739.0 g | 775.2 / 824.1 g |
+    | desplazamiento, malla del bucle (voxel 0.60) | 34.25 mm (1 componente) | 13.81 mm (13 componentes por caras, 99.7 %) |
+    | desplazamiento, malla de exportación | 34.35 mm (voxel 0.71, 1 componente) | **mecanismo, 1.96e13 mm** (voxel 0.83, 5 componentes) |
+    | F_eq | 6294 N | 5894 N |
+    | islas sueltas en el STL (además del sólido) | 209 | 421 |
+
+    `g003_i002` es 31 g más pesado y, en la malla del bucle, 2.5 veces más rígido; pero su rigidez
+    depende del voxel: con la malla de exportación SfePy no lo resuelve. La rodilla da el mismo
+    resultado con las dos mallas. Las islas son motas de 8 a 20 vértices que el slicer imprimiría
+    como restos sueltos; las dos piezas las tienen.
 - Rodilla beams: rExt 1.8185, rInt 2.4467, paso 11.0294, grosor 10.0808 mm. Volumen STL 168 482 mm³.
 - **Rodilla beams con desplazamiento en log10 (decisión del autor, 2026-12-20):** el punto 8 del
   frente, 561 g de bucle / **550 g de malla STL** y 90.6 mm (F_eq = 3986 N), en

@@ -1,0 +1,12 @@
+{
+  "id": "final_alt_g003_i002",
+  "TipoGeometria": "tpms_gyroid",
+  "ok": true,
+  "volumen_mm3": 681104,
+  "volumen_metodo": "bIsInside_ocupacion_2mm",
+  "ruta_stl": "resultados_1U_masa_acoplada\\gyroide\\stl_alt_g003_i002_775g_13.809mm\\final_alt_g003_i002.stl",
+  "ruta_volume_grid": "resultados_1U_masa_acoplada\\gyroide\\stl_alt_g003_i002_775g_13.809mm\\volume_grid_final_alt_g003_i002.json",
+  "n_celdas_volumen": 4406,
+  "ms_render": 763,
+  "ms_volumen": 97
+}
