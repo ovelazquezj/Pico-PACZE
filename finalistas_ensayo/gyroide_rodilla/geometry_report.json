@@ -4,7 +4,7 @@
   "ok": true,
   "volumen_mm3": 610704,
   "volumen_metodo": "bIsInside_ocupacion_2mm",
-  "ruta_stl": "finalistas_ensayo/gyroide_rodilla/gyroide_rodilla_777g.stl",
+  "ruta_stl": "finalistas_ensayo/gyroide_rodilla/gyroide_rodilla_784g.stl",
   "ruta_volume_grid": "finalistas_ensayo/gyroide_rodilla/volume_grid_final_02_rodilla.json",
   "n_celdas_volumen": 4058,
   "ms_render": 2891,

@@ -5,7 +5,7 @@
   "volumen_mm3": 463647.2,
   "n_nodos": 1556,
   "n_beams": 3874,
-  "ruta_stl": "finalistas_ensayo/beams_rodilla/beams_rodilla_550g.stl",
+  "ruta_stl": "finalistas_ensayo/beams_rodilla/beams_rodilla_555g.stl",
   "ruta_grafo": null,
   "ruta_volume_grid": null,
   "n_celdas_volumen": 56721

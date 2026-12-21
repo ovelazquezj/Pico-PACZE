@@ -35,8 +35,15 @@ Cambios hechos con aprobación del autor, con commit y push a main. No hay relea
   - **Gotcha:** dotnet tuvo cierres nativos intermitentes (0xC0000374) aun con un solo proceso PicoGK. La corrida usó un envoltorio de reintento (solo en el scratchpad, fuera del repo); el generador es determinista, así que repetir la llamada no cambia el resultado.
   - Quedan con el frente gyroide anterior: el análisis de forma y `comparacion_v1_vs_acoplada.png/.json`, y la verificación del frente gyroide con el flag apagado (marcados en `resultados_1U_masa_acoplada/README.md`).
 
+### Material e impresora (2026-12-21)
+- **Decisión del autor:** filamento **Bambu Lab TPU 95A HF** (se consigue en México) e impresora **Bambu Lab A1 mini** sin AMS (el AMS no admite TPU). Lista de compra con precios en `finalistas_ensayo/BOM_impresion.md`: unos $8,700 MXN para un juego de piezas, con secador SUNLU S2 (70 °C).
+- **Ficha V1.0 del TPU 95A HF:** densidad 1.22 g/cm³ (ISO 1183); E = 9.8 MPa en X-Y y 7.4 MPa en Z (ISO 527). `optim/tpu_material.py` pasa a E = 9.8 MPa (antes 45) y 1220 kg/m³ (antes 1210); ν = 0.48 se conserva porque la ficha no lo da. Con E(Z) los desplazamientos serían 1.32 veces mayores.
+- **Recálculo de las piezas de ensayo:** gyroide 784 g, F_eq 6330 N, 159 mm; beams 555 g, F_eq 4009 N, 418 mm. Las alturas de la serie B no cambian (≈2.9 m y ≈2.6 m). Como el modelo es lineal, el desplazamiento escala con F/E; SfePy lo confirmó en el gyroide (158.63 mm evaluado y escalado).
+- **Con el E real, los desplazamientos proxy superan con mucho el espesor de la banda** (159 mm contra 8.9 mm; 418 mm contra 14.1 mm): el modelo lineal no tiene contacto ni colapso, así que solo ordena. Si la pieza llega a tope o no, lo dice el ensayo de caída.
+- **Frentes:** no se volvieron a correr. E es una escala global exacta; la densidad cambia F_eq menos de un 0.2 % entre puntos del frente, así que el orden no cambia. Las cifras de `resultados_*` quedan con los valores de referencia (E = 45 MPa, 1210 kg/m³).
+- **Efecto en el filtro de validez del gyroide:** el umbral de 1e3 mm se fijó con E = 45 MPa. Con E = 9.8 MPa, el más ligero del frente acoplado (184 mm) pasaría a unos 850 mm, cerca del umbral. Los mecanismos siguen en 1e13 mm o más, así que el filtro los separa igual, pero conviene revisar el umbral si se vuelve a correr.
+
 ### Pendiente
-- **TPU:** se mantienen los valores de referencia hasta elegir el filamento; entonces se toman E y ρ de su ficha y se recalculan las masas y los desplazamientos (decisión del autor).
 - Commit de todos estos cambios y decidir si salen como nueva versión (v1.1.0).
 - Fase 3 (abajo), sin cambios.
 

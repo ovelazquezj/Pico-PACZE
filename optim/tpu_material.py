@@ -1,6 +1,18 @@
 # Copyright (c) 2026 Omar Francisco Velazquez Juarez.
 # SPDX-License-Identifier: Apache-2.0 (ver LICENSE y NOTICE).
-"""Propiedades del TPU — valores de referencia investigados (RFC-001 rev2).
+"""Propiedades del TPU — calibradas con la ficha del filamento elegido (2026-12-21).
+
+MATERIAL ELEGIDO POR EL AUTOR (2026-12-21): Bambu Lab TPU 95A HF, impreso en una
+Bambu Lab A1 mini. Ficha: "Bambu Filament Technical Data Sheet V1.0, TPU 95A HF".
+  Densidad (ISO 1183): 1.22 g/cm^3.
+  Young's modulus (ISO 527, GB/T 1040): X-Y 9.8 +/- 0.7 MPa; Z 7.4 +/- 0.6 MPa.
+  Probetas al 100 % de relleno, recocidas y secadas a 70 C 12 h.
+  El modelo es isotropo: se adopta E = 9.8 MPa (X-Y). Con E(Z) = 7.4 MPa los
+  desplazamientos serian 9.8/7.4 = 1.32 veces mayores (escala global).
+  nu no viene en la ficha: se conserva 0.48 [2].
+
+Valores anteriores (v1.0.0, referencia bibliografica): E = 45 MPa, rho = 1210 kg/m^3.
+Lo que sigue documenta como se eligieron.
 
 Unidades coherentes en todo el sistema: longitudes mm, fuerzas N,
 modulos MPa (= N/mm^2), densidad en tonne/mm^3 y g/mm^3.
@@ -47,20 +59,22 @@ from dataclasses import dataclass
 class _TPU:
     # Young's modulus: media tensile/flexural de Ultimaker TPU 95A [1]
     # Rango bibliografico: 9.5–78.7 MPa
-    E: float = 45.0                  # MPa = N/mm^2  -- PLACEHOLDER a calibrar
+    E: float = 9.8                   # MPa = N/mm^2  -- ficha Bambu TPU 95A HF, X-Y (ISO 527)
 
     # Coeficiente de Poisson medido con DIC en TPU Shore 95A [2]
     nu: float = 0.48
 
     # Densidad en tonne/mm^3 (coherente con mm/N/MPa); ~1210 kg/m^3 [3]
-    rho: float = 1.21e-9             # tonne/mm^3 -- PLACEHOLDER a calibrar
+    rho: float = 1.22e-9             # tonne/mm^3 -- ficha Bambu TPU 95A HF (ISO 1183)
 
     # Densidad en g/mm^3 para calculo de masa: masa_g = volumen_mm3 * densidad_g_mm3
-    densidad_g_mm3: float = 1.21e-3  # g/mm^3 -- PLACEHOLDER a calibrar
+    densidad_g_mm3: float = 1.22e-3  # g/mm^3 -- ficha Bambu TPU 95A HF (ISO 1183)
 
     # Fuentes documentadas
     fuente: str = (
-        "PLACEHOLDER a calibrar. Fuentes: "
+        "Bambu Lab TPU 95A HF, ficha V1.0: rho=1.22 g/cm3 (ISO 1183), "
+        "E=9.8 MPa X-Y (ISO 527; Z=7.4 MPa). nu=0.48 de [2]. "
+        "Valores anteriores (v1.0.0): E=45 MPa, rho=1210 kg/m3. Fuentes anteriores: "
         "[1] Ultimaker TPU 95A TDS (2022): E_tensile=26 MPa, E_flex=78.7 MPa, rango 9.5–78.7 MPa; "
         "[2] Perez-Martin et al., Polymers 2021 (DIC): nu=0.48; "
         "[3] SainSmart/Polymaker/Ultimaker TDS 2021-2023: rho~1210 kg/m3. "
