@@ -181,6 +181,9 @@ python run_con_reintento.py optim/run_gyroide_1U.py --acoplar-masa --pop 12 --ge
   - 4 de 60 individuos no válidos, todos por desplazamiento (1.8e13 a 7.2e13 mm); entre ellos
     `g000_i002`, el mismo que en la corrida anterior, que cambia la trayectoria desde la generación 0.
   - La corrida empezó antes de subir el umbral y usó 1e3 mm; con 1e6 se clasifica igual.
+  - El campo `material_fuente` del `meta_gyroide_1U.json` cita la ficha Bambu (E = 9.8) porque es el
+    texto del módulo; los valores usados fueron los de referencia, como confirma el punto común con
+    v1.0.0, idéntico hasta el último decimal.
   - Conclusión: la diferencia con v1.0.0 viene del filtro de validez, no del acoplamiento.
 - **Frente gyroide completo con el filtro anterior** (desplazamiento o conectividad < 95 %; flag
   apagado, pop 12, gen 5, seed 1, `gyroide_filtro/`): **NO es igual al de v1.0.0.** Da 10 soluciones de 551 a 1493 g, contra 12 de
