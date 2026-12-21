@@ -21,17 +21,21 @@ Los resultados de v1.0.0 (`resultados_beams_1U/`, `optim/resultados_gyroide_1U/`
 
 ## Dos cambios más que afectan la lectura
 
-1. **Filtro de validez gyroide** (`optim/evaluator_gyroide.py`). Un individuo se marca NO válido y se
-   penaliza como restricción violada (G3 = 1, F = 1e9) en cualquiera de estos casos:
-   - el desplazamiento es mayor de 1e3 mm;
-   - el componente principal conexo por caras de la malla de volumen tiene menos del 95 % de las celdas.
+1. **Filtro de validez gyroide** (`optim/evaluator_gyroide.py`, decisión del autor, commit 9cddecc).
+   Un individuo se marca NO válido y se penaliza como restricción violada (G3 = 1, F = 1e9) **solo si
+   su desplazamiento es mayor de 1e3 mm** (mecanismo: SfePy devuelve 1e12–1e14 mm sin fallar). La
+   fracción del componente principal conexo por caras se registra como diagnóstico, sin invalidar.
 
-   En la corrida acoplada se descartaron 11 de 60 individuos. Nueve tenían desplazamientos de 1e13 a
-   1e21 mm, y uno de ellos (1e21 mm) tenía la malla conexa por caras al 100 %: el umbral de
-   desplazamiento atrapa casos que la conectividad no ve. Hay dos casos frontera: `g000_i001`
-   (771 g, 27 mm) y `g001_i008` (1198 g, 7 mm) tienen desplazamientos plausibles, pero los descartó
-   el 94.8 % de conectividad. El umbral del 95 % es estricto. En beams el umbral existe solo como
-   opción (`--umbral-desp-mm`) y aquí **no** se activó, para no mezclar dos cambios contra v1.0.0.
+   - **Corrida actual:** 8 de 60 individuos no válidos, todos por desplazamiento (1.8e13 a 1.0e14 mm).
+     Su conectividad va de 4.1 % a 99.9 %: cinco tenían más del 95 %, así que la conectividad no
+     detecta esos mecanismos.
+   - **Ahora entran al frente** los dos diseños que la regla anterior descartaba por tener el 94.8 %
+     de conectividad: `g000_i001` (771 g, 27.1 mm) y `g002_i011` (772 g, 27.0 mm).
+   - **Corrida anterior** (regla doble: desplazamiento o conectividad < 95 %): descartó 11 de 60. Dos
+     de ellos solo por el 94.8 %, con desplazamientos plausibles: `g000_i001` (771 g, 27 mm) y
+     `g001_i008` (1198 g, 7 mm).
+   - **Beams:** el umbral existe solo como opción (`--umbral-desp-mm`) y aquí **no** se activó, para
+     no mezclar dos cambios contra v1.0.0.
 2. **Rodilla = punto más cercano a la utopía normalizada** (`optim/seleccion_frente.py`, el mismo
    criterio que `comparacion/analizar_comparacion.py`), no el índice central n//2. Con este criterio,
    la rodilla de v1.0.0 habría sido: beams 234 g / 1959 mm (antes, 487 g / 266.5 mm); gyroide
@@ -45,32 +49,47 @@ Los resultados de v1.0.0 (`resultados_beams_1U/`, `optim/resultados_gyroide_1U/`
 | caja | 105×105×118.5 mm | 105×105×118.5 mm |
 | voxel | 0.6 mm (impresión) | 0.6 mm; malla de volumen 5.5 mm |
 | rangos | los de v1.0.0 | los de v1.0.0 |
-| tiempo NSGA-II | 18 543 s (5.2 h) | 11 145 s (3.1 h) |
+| tiempo NSGA-II | 18 543 s (5.2 h) | 6 264 s (1.7 h; sonda 57 s/ciclo) |
 
-Los tiempos de ciclo fueron de 3 a 25 veces los de v1.0.0 (sonda beams: 322 s; v1.0.0: 13 s),
+Los tiempos de ciclo de beams fueron de 3 a 25 veces los de v1.0.0 (sonda: 322 s; v1.0.0: 13 s),
 porque la máquina estaba cargada con otros trabajos. Los resultados no dependen del tiempo.
+
+**Comando de la corrida gyroide** (2026-12-20, entorno conda `protector-opt`), lanzado con un
+envoltorio que reintenta dotnet solo si sale con 0xC0000374 (ver Incidencias):
+
+```
+python run_con_reintento.py optim/run_gyroide_1U.py --acoplar-masa --pop 12 --gen 5 \
+    --out-dir resultados_1U_masa_acoplada/gyroide --bridge-dir optim/bridge_gyroide_1U_acoplada
+```
 
 ## Resultados frente a v1.0.0
 
 | | beams v1.0.0 | beams acoplada | gyroide v1.0.0 | gyroide acoplada |
 |---|---|---|---|---|
-| soluciones | 16 | 16 | 12 | 7 |
-| masa (g) | 160–836 | 161–1174 | 598–1500 | 513–1419 |
-| desplazamiento (mm) | 19.5–33 895 | 54.8–48 322 | 1.58–30.8 | 6.79–42.2 |
-| F_eq (N) | 1504–2644 | 2950–9282 | 1515–2817 | 5744–7016 |
-| m_total (kg) | 1.33 | 1.52–3.10 (masa analítica) | 1.33 | 1.84–2.75 |
+| soluciones | 16 | 16 | 12 | 11 (10 geometrías distintas) |
+| masa (g) | 160–836 | 161–1174 | 598–1500 | 578–1466 |
+| desplazamiento (mm) | 19.5–33 895 | 54.8–48 322 | 1.58–30.8 | 7.07–184.5 |
+| F_eq (N) | 1504–2644 | 2950–9282 | 1515–2817 | 5320–7076 |
+| m_total (kg) | 1.33 | 1.52–3.10 (masa analítica) | 1.33 | 1.91–2.80 |
 
+- **Frente gyroide actual (filtro solo por desplazamiento):**
+  - Las dos primeras filas del CSV son la misma geometría: `g003_i003` y `g004_i007` difieren en
+    EspesorParedInterior en 1e-5 mm, y pymoo no las une (578.38 g, 184.5 mm).
+  - Frente a la corrida anterior con la regla doble (7 soluciones, 513–1419 g, 6.79–42.2 mm,
+    5744–7016 N), el frente tiene más puntos y otra trayectoria. El extremo ligero es más pesado y
+    mucho más flexible: 578 g y 184 mm, contra 513 g y 42 mm. El extremo rígido es parecido: 1466 g
+    y 7.07 mm, contra 1419 g y 6.79 mm.
 - **Carga:** para cada diseño, F_eq se multiplica por (m_total/1.33)²: de 1.3 a 5.4 en beams (con la
-  masa analítica) y de 1.9 a 4.3 en gyroide. En consecuencia, los
-  desplazamientos suben en todo el frente. El más rígido pasa de 19.5 a 54.8 mm (beams) y de 1.58 a
-  6.79 mm (gyroide).
-- **Forma del frente:** el acoplamiento penaliza más a los diseños pesados, porque F_eq ∝ m_total².
+  masa analítica) y de 2.1 a 4.4 en gyroide. En consecuencia, los desplazamientos suben en todo el
+  frente. El más rígido pasa de 19.5 a 54.8 mm (beams) y de 1.58 a 7.07 mm (gyroide).
+- **Forma del frente** (*pendiente para gyroide:* este análisis y `comparacion_v1_vs_acoplada.*` se
+  hicieron con el frente gyroide anterior, de 7 soluciones, y no se han rehecho con el actual): el acoplamiento penaliza más a los diseños pesados, porque F_eq ∝ m_total².
   Si se re-escala el frente de v1.0.0 a posteriori (desp × (m_total/1.33)²; es exacto en un FEM lineal
   para gyroide, y en beams es aproximado porque usa la masa exacta y no la analítica),
   cambia poco el orden: en beams un punto (582 g) pasa a estar dominado, y en gyroide dos
   (636 y 704 g). Ver `comparacion_v1_vs_acoplada.png` / `.json`.
 - **Re-optimizado contra v1.0.0 re-escalado.** Ningún frente domina al otro en todo el rango.
-  - **Gyroide:** el frente acoplado es mejor en los extremos: más ligero (513 g) y más rígido
+  - **Gyroide** (frente anterior, de 7 soluciones; *pendiente rehacerlo*): el frente acoplado es mejor en los extremos: más ligero (513 g) y más rígido
     (1419 g, 6.8 mm, contra 1500 g y 7.2 mm). Entre 820 y 1360 g, en cambio, los diseños de v1.0.0
     re-escalados (unos 14 mm) superan al frente acoplado (16–11 mm). Eso indica una convergencia
     incompleta con pop = 12 / gen = 5 (además, el filtro cambia la trayectoria), no un efecto físico.
@@ -83,15 +102,20 @@ porque la máquina estaba cargada con otros trabajos. Los resultados no dependen
 
 | ruta | finalista | masa del frente (g) | **masa STL (g)** | desp. (mm) | F_eq (N) | carpeta |
 |---|---|---|---|---|---|---|
-| gyroide | más ligero | 513.4 | **563.9** | 42.21 | 5744 | `gyroide/stl_01_mas_ligero_513g_42.206mm/` |
-| gyroide | **rodilla** | 953.5 | **934.0** | 16.60 | 7016 | `gyroide/stl_02_rodilla_953g_16.603mm/` |
-| gyroide | más rígido | 1419.0 | **1378.0** | 6.79 | 6744 | `gyroide/stl_03_mas_rigido_1419g_6.788mm/` |
+| gyroide | más ligero | 578.4 | **605.9** | 184.46 | 5822 | `gyroide/stl_01_mas_ligero_578g_184.462mm/` |
+| gyroide | **rodilla** | 703.5 | **777.2** | 34.25 | 6294 | `gyroide/stl_02_rodilla_703g_34.246mm/` |
+| gyroide | más rígido | 1466.3 | **1423.1** | 7.07 | 7076 | `gyroide/stl_03_mas_rigido_1466g_7.069mm/` |
 | beams | más ligero | 160.9 | **158.6** | 48 322 | 3131 | `beams/stl_01_mas_ligero_161g_48321.563mm/` |
 | beams | **rodilla** | 206.5 | **203.9** | 2966 | 3349 | `beams/stl_02_rodilla_207g_2965.741mm/` |
 | beams | más rígido | 1173.8 | **1162.0** | 54.75 | 9282 | `beams/stl_03_mas_rigido_1174g_54.754mm/` |
 
-- Rodilla gyroide: espExt 2.0949, espInt 5.0156, celda 7.6276, grosor 10.0985 mm. Volumen STL
-  771 913 mm³.
+- **Rodilla gyroide** (utopía normalizada lineal, sin log10):
+  - Parámetros: espExt 2.1534, espInt 7.8496, celda 10.1285, grosor 8.9269 mm. Volumen STL
+    642 283 mm³ (STL de 77 MB; el más ligero pesa 133 MB y el más rígido 127 MB).
+  - **Cambió respecto a la corrida anterior:** antes era 953 g de bucle / 934 g de malla, 16.6 mm y
+    7016 N, con espExt 2.0949, espInt 5.0156, celda 7.6276 y grosor 10.0985 mm.
+  - La segunda más cercana a la utopía es `g003_i002`: 775.2 g, 13.8 mm y 5894 N (distancia
+    normalizada 0.225, contra 0.208 de la rodilla).
 - Rodilla beams: rExt 1.8185, rInt 2.4467, paso 11.0294, grosor 10.0808 mm. Volumen STL 168 482 mm³.
 - **Rodilla beams con desplazamiento en log10 (decisión del autor, 2026-12-20):** el punto 8 del
   frente, 561 g de bucle / **550 g de malla STL** y 90.6 mm (F_eq = 3986 N), en
@@ -103,7 +127,8 @@ porque la máquina estaba cargada con otros trabajos. Los resultados no dependen
   normalización lineal lleva la «rodilla» al tramo ligero y flexible. Ese diseño es casi tan blando
   como el más ligero. Antes de imprimirlo para una prueba de caída, conviene que el autor confirme el
   criterio para beams.
-- La masa STL de gyroide difiere de la masa `bIsInside` (rejilla de 2 mm) entre −3 % y +10 %. La de
+- La masa STL de gyroide difiere de la masa `bIsInside` (rejilla de 2 mm) entre −3 % y +10.5 %. En
+  la corrida actual: +4.8 % (más ligero), +10.5 % (rodilla) y −2.9 % (más rígido). La de
   beams difiere en menos del 2 % de la de PicoGK.
 - Cada carpeta contiene `params_*.json`, `geometry_report_*.json`, `volume_grid_*.json` y el STL. Los
   STL están en `.gitignore` y se regeneran con los params.
@@ -116,6 +141,8 @@ porque la máquina estaba cargada con otros trabajos. Los resultados no dependen
   y el frente bit-idénticos en las 8 evaluaciones (`prueba_corta/`).
 - **Gyroide:** en la misma prueba, los individuos válidos dan F bit-idéntica. Solo difieren los dos
   que marca el filtro.
+- **Pendiente: este punto quedó desactualizado.** Se corrió con el filtro anterior (desplazamiento o
+  conectividad < 95 %) y no se ha repetido con el filtro solo por desplazamiento.
 - **Frente gyroide completo** con el flag apagado y el filtro activo (pop 12, gen 5, seed 1,
   `gyroide_filtro/`): **NO es igual al de v1.0.0.** Da 10 soluciones de 551 a 1493 g, contra 12 de
   598 a 1500 g.
@@ -135,6 +162,11 @@ porque la máquina estaba cargada con otros trabajos. Los resultados no dependen
   El primer intento de la corrida gyroide acoplada, lanzado en paralelo con otro gyroide, tuvo 6
   cierres de dotnet; se descartó y se repitió sola (0 fallos). La verificación se corrió con
   `HOMEPATH` propio para no chocar.
+- **Cierres nativos de dotnet (0xC0000374, corrupción del heap) en la corrida gyroide actual.** El
+  primer intento tuvo uno en `g001_i000`, sin otro proceso PicoGK en marcha. Se descartó y se
+  relanzó con `run_con_reintento.py`, un envoltorio fuera del repositorio que repite la llamada a
+  dotnet solo con ese código de salida (el generador C# es determinista). En la corrida final hubo
+  un reintento (`g001_i011`) y 0 individuos perdidos.
 - La sonda gyroide (individuo fijo de referencia) no es válida (malla al 91.9 %, 3e13 mm). Solo se
   usa para medir el costo.
 - Puentes intermedios: `optim/bridge_beams_1U_acoplada*`, `optim/bridge_gyroide_1U_acoplada`,

@@ -1,0 +1,12 @@
+{
+  "id": "final_02_rodilla",
+  "TipoGeometria": "tpms_gyroid",
+  "ok": true,
+  "volumen_mm3": 610704,
+  "volumen_metodo": "bIsInside_ocupacion_2mm",
+  "ruta_stl": "resultados_1U_masa_acoplada\\gyroide\\stl_02_rodilla_703g_34.246mm\\final_02_rodilla.stl",
+  "ruta_volume_grid": "resultados_1U_masa_acoplada\\gyroide\\stl_02_rodilla_703g_34.246mm\\volume_grid_final_02_rodilla.json",
+  "n_celdas_volumen": 4058,
+  "ms_render": 2891,
+  "ms_volumen": 316
+}

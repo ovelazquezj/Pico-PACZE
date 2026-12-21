@@ -4,14 +4,14 @@
   "pop": 12,
   "gen": 5,
   "n_offsprings": 12,
-  "tiempo_nsga2_s": 11144.6,
-  "costo_ciclo_s": 79.1,
-  "justificacion_pop_gen": "t_ciclo=79.1s; pop=12, gen=5 -> ~60 evals x 79s = ~79 min (target <=75 min). Minimo aceptable: pop=8, gen=3.",
+  "tiempo_nsga2_s": 6263.8,
+  "costo_ciclo_s": 57.0,
+  "justificacion_pop_gen": "t_ciclo=57.0s; pop=12, gen=5 -> ~60 evals x 57s = ~57 min (target <=75 min). Minimo aceptable: pop=8, gen=3.",
   "sonda_data": {
-    "ms_render": 6986,
-    "t_render_s": 9.73647165298462,
-    "t_fem_s": 69.3044581413269,
-    "t_ciclo_s": 79.11083364486694,
+    "ms_render": 5549,
+    "t_render_s": 7.4957897663116455,
+    "t_fem_s": 49.504534006118774,
+    "t_ciclo_s": 57.02844762802124,
     "n_celdas_vol": 3575,
     "volumen_mm3": 644472,
     "n_nodos": 8561,
@@ -21,7 +21,7 @@
     "orientacion_peor": "+X",
     "F_eq_N": 5039.98164606685,
     "valido": false,
-    "motivo_invalido": "malla no conexa por caras: componente principal 91.9% < 95% (125 componentes); desplazamiento 2.965e+13 mm > 1e+03 mm (sistema casi singular)",
+    "motivo_invalido": "desplazamiento 2.965e+13 mm > 1e+03 mm (sistema casi singular)",
     "frac_componente_caras": 0.9186013986013986
   },
   "caja_mm": [
@@ -60,7 +60,7 @@
     "G1 = boquilla - espExt <= 0  (imprimibilidad: espExt >= 0.4mm)",
     "G2 = 3*voxel - espExt <= 0  (resolucion: espExt >= 3*0.6=1.8mm)"
   ],
-  "n_frente": 7,
+  "n_frente": 11,
   "nota_frente": "OK",
   "limitacion_seccion_3_3": "FEM lineal-cuasi-estatico (RFC §3.3): F_eq es PROXY para ORDENAR disenos por rigidez relativa. NO predice colapso dinamico, absorcion de impacto real ni g del CubeSat. Ver impact_load.py.",
   "nota_locking_seccion_5_3": "SfePy Q1 hex presenta locking volumetrico para nu~0.48 (TPU). Con paso_malla=5.5mm el error vs analitico puede ser 15-35%; es sistematico y no cambia el orden relativo. RFC-001 rev2 §4.3 y §5.3.",
@@ -71,22 +71,9 @@
     "x[3]=GrosorProtector      [mm]"
   ],
   "filtro_validez": {
-    "regla": "individuo NO valido si desp_peor > 1000 mm o si el componente principal conexo por CARAS de la malla de volumen < 95 % de las celdas (mecanismo; SfePy devuelve 1e12-1e13 mm sin fallar). Penalizacion: G3=1 (restriccion violada) y F=_BIG.",
-    "n_invalidos": 11,
+    "regla": "individuo NO valido si desp_peor > 1000 mm (mecanismo; SfePy devuelve 1e12-1e13 mm sin fallar). La conectividad por caras se registra como diagnostico, sin invalidar. Penalizacion: G3=1 (restriccion violada) y F=_BIG.",
+    "n_invalidos": 8,
     "invalidos": [
-      {
-        "id": "1U_g000_i001",
-        "x": [
-          2.486029194423068,
-          5.1166322448628785,
-          12.621620750563533,
-          11.273593090953291
-        ],
-        "masa_g": 770.9732799999999,
-        "desp_peor_mm": 27.12848466406176,
-        "frac_componente_caras": 0.9475866153390583,
-        "motivo": "malla no conexa por caras: componente principal 94.8% < 95% (86 componentes)"
-      },
       {
         "id": "1U_g000_i002",
         "x": [
@@ -98,124 +85,98 @@
         "masa_g": 772.91896,
         "desp_peor_mm": 63136643158552.12,
         "frac_componente_caras": 0.041079460269865066,
-        "motivo": "malla no conexa por caras: componente principal 4.1% < 95% (474 componentes); desplazamiento 6.314e+13 mm > 1e+03 mm (sistema casi singular)"
+        "motivo": "desplazamiento 6.314e+13 mm > 1e+03 mm (sistema casi singular)"
       },
       {
-        "id": "1U_g001_i008",
+        "id": "1U_g002_i001",
         "x": [
-          2.1534344193052792,
-          4.442547200562241,
-          10.129256181645848,
-          15.591661078223272
+          3.211170089042835,
+          4.360073236327714,
+          12.797790123178599,
+          9.622053849135433
         ],
-        "masa_g": 1197.71608,
-        "desp_peor_mm": 6.996504325839595,
-        "frac_componente_caras": 0.9481014757088376,
-        "motivo": "malla no conexa por caras: componente principal 94.8% < 95% (126 componentes)"
-      },
-      {
-        "id": "1U_g001_i011",
-        "x": [
-          2.9220780441200755,
-          6.88341557171149,
-          12.95581084782447,
-          15.348581557659587
-        ],
-        "masa_g": 1347.83352,
-        "desp_peor_mm": 71469662466521.02,
-        "frac_componente_caras": 0.9828997369190295,
-        "motivo": "desplazamiento 7.147e+13 mm > 1e+03 mm (sistema casi singular)"
-      },
-      {
-        "id": "1U_g002_i002",
-        "x": [
-          2.0099239200495695,
-          5.662838827862728,
-          9.47350268117302,
-          9.784786932959339
-        ],
-        "masa_g": 823.0710399999999,
-        "desp_peor_mm": 131295275316116.81,
-        "frac_componente_caras": 0.9934344577767715,
-        "motivo": "desplazamiento 1.313e+14 mm > 1e+03 mm (sistema casi singular)"
+        "masa_g": 625.00856,
+        "desp_peor_mm": 17948027555892.74,
+        "frac_componente_caras": 0.91477621091355,
+        "motivo": "desplazamiento 1.795e+13 mm > 1e+03 mm (sistema casi singular)"
       },
       {
         "id": "1U_g002_i009",
         "x": [
-          1.9380758134516174,
-          5.548034554759241,
-          9.67468706308323,
-          14.011072188629859
+          1.9869777618032278,
+          5.793055953326881,
+          9.928504983586695,
+          13.486179405338905
         ],
-        "masa_g": 1111.8641599999999,
-        "desp_peor_mm": 47093474745542.875,
-        "frac_componente_caras": 0.9862147259163153,
-        "motivo": "desplazamiento 4.709e+13 mm > 1e+03 mm (sistema casi singular)"
+        "masa_g": 1164.2910399999998,
+        "desp_peor_mm": 102099689469706.8,
+        "frac_componente_caras": 0.9931111111111111,
+        "motivo": "desplazamiento 1.021e+14 mm > 1e+03 mm (sistema casi singular)"
       },
       {
         "id": "1U_g002_i010",
         "x": [
-          3.0325505163426625,
-          7.10245857730944,
-          11.30727185873679,
-          15.60003721133291
+          1.8875991875930542,
+          4.917852826748836,
+          9.66016127049484,
+          8.334118698075997
         ],
-        "masa_g": 1527.18456,
-        "desp_peor_mm": 123157376317335.84,
-        "frac_componente_caras": 0.9978409956819914,
-        "motivo": "desplazamiento 1.232e+14 mm > 1e+03 mm (sistema casi singular)"
+        "masa_g": 588.544,
+        "desp_peor_mm": 97928238200084.14,
+        "frac_componente_caras": 0.7236905333974051,
+        "motivo": "desplazamiento 9.793e+13 mm > 1e+03 mm (sistema casi singular)"
       },
       {
-        "id": "1U_g003_i003",
+        "id": "1U_g003_i006",
         "x": [
-          3.1852997323623615,
-          4.634974369083754,
-          11.158697474369205,
-          15.6796303178673
+          2.843574346580836,
+          5.630934909870153,
+          10.77887507055148,
+          14.886611753847966
         ],
-        "masa_g": 1301.11784,
-        "desp_peor_mm": 3.5880479876911166e+21,
-        "frac_componente_caras": 0.9998579141801648,
-        "motivo": "desplazamiento 3.588e+21 mm > 1e+03 mm (sistema casi singular)"
+        "masa_g": 1246.8324,
+        "desp_peor_mm": 97499087634692.72,
+        "frac_componente_caras": 0.9854853341397036,
+        "motivo": "desplazamiento 9.75e+13 mm > 1e+03 mm (sistema casi singular)"
       },
       {
-        "id": "1U_g003_i010",
+        "id": "1U_g003_i009",
         "x": [
-          2.0364977971893468,
-          4.402043789930199,
-          9.881527795453081,
-          15.845897598409909
+          2.784810426928503,
+          5.542394662367622,
+          9.732116576860482,
+          15.525043149662666
         ],
-        "masa_g": 1189.7494399999998,
-        "desp_peor_mm": 32836278277740.03,
-        "frac_componente_caras": 0.9648834919593042,
-        "motivo": "desplazamiento 3.284e+13 mm > 1e+03 mm (sistema casi singular)"
-      },
-      {
-        "id": "1U_g004_i000",
-        "x": [
-          2.135564297508486,
-          4.671895872520676,
-          10.126437356479775,
-          8.038130489471168
-        ],
-        "masa_g": 512.73024,
-        "desp_peor_mm": 152.66727337691694,
-        "frac_componente_caras": 0.4869950193691201,
-        "motivo": "malla no conexa por caras: componente principal 48.7% < 95% (82 componentes)"
+        "masa_g": 1534.10576,
+        "desp_peor_mm": 20207292331797.43,
+        "frac_componente_caras": 0.999235668789809,
+        "motivo": "desplazamiento 2.021e+13 mm > 1e+03 mm (sistema casi singular)"
       },
       {
         "id": "1U_g004_i004",
         "x": [
-          2.101931451048542,
-          5.015698991935335,
-          9.972740954608343,
-          8.473158439399354
+          1.8850689034101198,
+          5.631670373300955,
+          10.720476540898956,
+          8.501650168480738
         ],
-        "masa_g": 615.17368,
-        "desp_peor_mm": 13231838351149.326,
-        "frac_componente_caras": 0.9849557522123894,
-        "motivo": "desplazamiento 1.323e+13 mm > 1e+03 mm (sistema casi singular)"
+        "masa_g": 591.2834399999999,
+        "desp_peor_mm": 49235420538209.56,
+        "frac_componente_caras": 0.9869380315917375,
+        "motivo": "desplazamiento 4.924e+13 mm > 1e+03 mm (sistema casi singular)"
+      },
+      {
+        "id": "1U_g004_i011",
+        "x": [
+          2.8495347008012333,
+          5.402708558732093,
+          11.284808227695212,
+          15.530568575600773
+        ],
+        "masa_g": 1347.1172,
+        "desp_peor_mm": 32682591978181.258,
+        "frac_componente_caras": 0.9810996563573883,
+        "motivo": "desplazamiento 3.268e+13 mm > 1e+03 mm (sistema casi singular)"
       }
     ]
   },
@@ -228,69 +189,101 @@
     "formula": "m_total = m_CubeSat + m_protector; v = sqrt(2 m_total g/(rho Cd A)); Ec = 0.5 m_total v^2; F_eq = Ec/s  (F_eq ~ m_total^2)",
     "por_individuo_frente": [
       {
-        "masa_g": 513.418,
-        "m_total_kg": 1.8434,
-        "GrosorProtector_mm": 8.0381,
-        "F_eq_N": 5744.01,
-        "F_eq_sin_acoplar_N": 2990.0,
-        "desplazamiento_mm": 42.20603082769266
+        "masa_g": 578.38,
+        "m_total_kg": 1.9084,
+        "GrosorProtector_mm": 8.4988,
+        "F_eq_N": 5822.31,
+        "F_eq_sin_acoplar_N": 2827.93,
+        "desplazamiento_mm": 184.4622609036489
       },
       {
-        "masa_g": 623.256,
-        "m_total_kg": 1.9533,
-        "GrosorProtector_mm": 8.9622,
-        "F_eq_N": 5784.0,
-        "F_eq_sin_acoplar_N": 2681.72,
-        "desplazamiento_mm": 41.766122207267976
+        "masa_g": 578.38,
+        "m_total_kg": 1.9084,
+        "GrosorProtector_mm": 8.4988,
+        "F_eq_N": 5822.31,
+        "F_eq_sin_acoplar_N": 2827.93,
+        "desplazamiento_mm": 184.4622609036489
       },
       {
-        "masa_g": 682.45,
-        "m_total_kg": 2.0124,
-        "GrosorProtector_mm": 8.8684,
-        "F_eq_N": 6204.78,
-        "F_eq_sin_acoplar_N": 2710.06,
-        "desplazamiento_mm": 33.25418938152018
+        "masa_g": 620.459,
+        "m_total_kg": 1.9505,
+        "GrosorProtector_mm": 8.9336,
+        "F_eq_N": 5785.89,
+        "F_eq_sin_acoplar_N": 2690.3,
+        "desplazamiento_mm": 59.31726779853256
       },
       {
-        "masa_g": 953.48,
-        "m_total_kg": 2.2835,
-        "GrosorProtector_mm": 10.0985,
-        "F_eq_N": 7015.53,
-        "F_eq_sin_acoplar_N": 2379.96,
-        "desplazamiento_mm": 16.60308771320097
+        "masa_g": 623.044,
+        "m_total_kg": 1.953,
+        "GrosorProtector_mm": 8.7528,
+        "F_eq_N": 5921.04,
+        "F_eq_sin_acoplar_N": 2745.85,
+        "desplazamiento_mm": 54.004978822029
       },
       {
-        "masa_g": 1058.789,
-        "m_total_kg": 2.3888,
-        "GrosorProtector_mm": 11.6757,
-        "F_eq_N": 6640.4,
-        "F_eq_sin_acoplar_N": 2058.46,
-        "desplazamiento_mm": 15.983836591020125
+        "masa_g": 665.606,
+        "m_total_kg": 1.9956,
+        "GrosorProtector_mm": 8.4988,
+        "F_eq_N": 6366.72,
+        "F_eq_sin_acoplar_N": 2827.93,
+        "desplazamiento_mm": 43.910648587741186
       },
       {
-        "masa_g": 1264.053,
-        "m_total_kg": 2.5941,
-        "GrosorProtector_mm": 14.8787,
-        "F_eq_N": 6144.92,
-        "F_eq_sin_acoplar_N": 1615.33,
-        "desplazamiento_mm": 11.351852080620663
+        "masa_g": 703.475,
+        "m_total_kg": 2.0335,
+        "GrosorProtector_mm": 8.9269,
+        "F_eq_N": 6293.59,
+        "F_eq_sin_acoplar_N": 2692.31,
+        "desplazamiento_mm": 34.24613732411733
       },
       {
-        "masa_g": 1419.02,
-        "m_total_kg": 2.749,
-        "GrosorProtector_mm": 15.224,
-        "F_eq_N": 6744.49,
-        "F_eq_sin_acoplar_N": 1578.69,
-        "desplazamiento_mm": 6.787787272596796
+        "masa_g": 770.973,
+        "m_total_kg": 2.101,
+        "GrosorProtector_mm": 11.2736,
+        "F_eq_N": 5319.88,
+        "F_eq_sin_acoplar_N": 2131.89,
+        "desplazamiento_mm": 27.12848466406176
+      },
+      {
+        "masa_g": 771.883,
+        "m_total_kg": 2.1019,
+        "GrosorProtector_mm": 11.2736,
+        "F_eq_N": 5324.49,
+        "F_eq_sin_acoplar_N": 2131.89,
+        "desplazamiento_mm": 26.984912777483284
+      },
+      {
+        "masa_g": 775.165,
+        "m_total_kg": 2.1052,
+        "GrosorProtector_mm": 10.2159,
+        "F_eq_N": 5894.12,
+        "F_eq_sin_acoplar_N": 2352.61,
+        "desplazamiento_mm": 13.808736131386894
+      },
+      {
+        "masa_g": 1374.163,
+        "m_total_kg": 2.7042,
+        "GrosorProtector_mm": 15.525,
+        "F_eq_N": 6399.65,
+        "F_eq_sin_acoplar_N": 1548.08,
+        "desplazamiento_mm": 7.426365291077822
+      },
+      {
+        "masa_g": 1466.326,
+        "m_total_kg": 2.7963,
+        "GrosorProtector_mm": 15.0146,
+        "F_eq_N": 7075.95,
+        "F_eq_sin_acoplar_N": 1600.71,
+        "desplazamiento_mm": 7.069419910313851
       }
     ],
     "rango_F_eq_N": [
-      5744.01,
-      7015.53
+      5319.88,
+      7075.95
     ],
     "rango_m_total_kg": [
-      1.8434,
-      2.749
+      1.9084,
+      2.7963
     ]
   }
 }

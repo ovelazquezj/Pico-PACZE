@@ -1,0 +1,12 @@
+{
+  "id": "final_01_mas_ligero",
+  "TipoGeometria": "tpms_gyroid",
+  "ok": true,
+  "volumen_mm3": 478648,
+  "volumen_metodo": "bIsInside_ocupacion_2mm",
+  "ruta_stl": "resultados_1U_masa_acoplada\\gyroide\\stl_01_mas_ligero_578g_184.462mm\\final_01_mas_ligero.stl",
+  "ruta_volume_grid": "resultados_1U_masa_acoplada\\gyroide\\stl_01_mas_ligero_578g_184.462mm\\volume_grid_final_01_mas_ligero.json",
+  "n_celdas_volumen": 3438,
+  "ms_render": 4131,
+  "ms_volumen": 254
+}
