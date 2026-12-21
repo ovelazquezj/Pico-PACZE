@@ -48,9 +48,15 @@ Cambios hechos con aprobación del autor, con commit y push a main. No hay relea
 - **Umbral del filtro de validez del gyroide: 1e3 → 1e6 mm (decisión del autor).** En 119 evaluaciones, el diseño físico más flexible da 184 mm con E = 45 (847 mm con E = 9.8, medido con SfePy; ~1121 mm con E(Z) = 7.4) y el mecanismo más pequeño 1.7e13 mm. Con 1e3, el más ligero del frente quedaba a 15 % del umbral y el filtro lo habría descartado con E(Z). Los 119 individuos se clasifican igual con 1e3 y con 1e6, así que las corridas publicadas no cambian. Alternativa anotada: el residuo de Newton de SfePy (7e-2 en mecanismos, 1e-12 en físicos), que exigiría cambiar `fea_sfepy.py`.
 - **Islas en los STL:** el STL de beams es una sola pieza cerrada. En el gyroide, 208 de las 209 islas son burbujas cerradas de un vóxel dentro del material (−2 mg en total); solo hay un cubito suelto de 0.7 mm en una esquina. La piel exterior tiene 166 aristas no-manifold en las esquinas del recorte contra la caja (`ProtectorGyroide.cs:240`). **Decisión del autor:** limpiar en Python; `optim/limpiar_stl.py` conserva las componentes con |volumen| ≥ 1 % de la mayor. Aplicado a `finalistas_ensayo/gyroide_rodilla/gyroide_rodilla_784g.stl`: 211 → 2 componentes, volumen sin cambio. Falta revisar las aristas no-manifold en Bambu Studio.
 
+### Versión v1.1.0 (2026-12-21, autorizada por el autor)
+- Publicada el 2026-12-21 a las 14:22, hora de México (20:22 UTC): <https://github.com/ovelazquezj/Pico-PACZE/releases/tag/v1.1.0>. Tag `v1.1.0` sobre `742d8b1`.
+- DOI de esta versión en Zenodo: **10.5281/zenodo.25504077**. El DOI de todas las versiones sigue siendo 10.5281/zenodo.25403772.
+- El webhook de GitHub a Zenodo marcó tiempo agotado, pero Zenodo creó el registro 1.1.0 de todos modos.
+- Los textos públicos dicen "a commercial TPU 95A data sheet", sin la marca.
+
 ### Pendiente
-- Commit de todos estos cambios y decidir si salen como nueva versión (v1.1.0).
 - Fase 3 (abajo), sin cambios.
+- Revisar en Bambu Studio las aristas no-manifold del STL gyroide de ensayo.
 
 ## 2026-12-19 — Publicación: estado y fase 3 pendiente
 
