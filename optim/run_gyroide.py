@@ -47,6 +47,7 @@ from problem_gyroide import ProtectorProblemGyroide
 from impact_load import F_eq_desde_grosor_mm
 from evaluator_gyroide import evaluar_gyroide
 from tpu_material import TPU
+from cs_run import run_cs
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _CS_DLL = os.path.join(HERE, "..", "ProtectorApp", "bin", "Release", "net9.0",
@@ -126,7 +127,7 @@ def medir_costo_ciclo(cfg: dict) -> tuple[float, str]:
 
     t0 = time.time()
     try:
-        subprocess.run(
+        run_cs(
             cs_cmd + ["gyroide", params_path, out_dir],
             check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             timeout=300,

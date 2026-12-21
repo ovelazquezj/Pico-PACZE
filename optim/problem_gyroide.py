@@ -37,6 +37,7 @@ from pymoo.core.problem import Problem
 from evaluator_gyroide import evaluar_gyroide
 from impact_load import F_eq_desde_grosor_mm
 from tpu_material import TPU
+from cs_run import run_cs
 
 _BIG = 1.0e9   # penalizacion para individuos invalidos / FEM fallido
 
@@ -143,7 +144,7 @@ class ProtectorProblemGyroide(Problem):
 
             t_start = time.time()
             try:
-                subprocess.run(
+                run_cs(
                     cs_cmd + ["gyroide", params_path, out_dir_ind],
                     check=True,
                     stdout=subprocess.DEVNULL,

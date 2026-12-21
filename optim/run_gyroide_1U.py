@@ -57,6 +57,7 @@ from pymoo.optimize import minimize
 from impact_load import F_eq_desde_grosor_mm
 from tpu_material import TPU
 from seleccion_frente import indices_finalistas, indice_rodilla
+from cs_run import run_cs
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _CS_DLL = os.path.join(HERE, "..", "ProtectorApp", "bin", "Release", "net9.0",
@@ -206,7 +207,7 @@ class ProtectorProblemGyroide1U(Problem):
 
             t_start = time.time()
             try:
-                subprocess.run(
+                run_cs(
                     cs_cmd + ["gyroide", params_path, out_dir_ind],
                     check=True,
                     stdout=subprocess.DEVNULL,
@@ -329,7 +330,7 @@ def medir_costo_sonda(cfg: dict) -> tuple:
 
     t0 = time.time()
     try:
-        subprocess.run(
+        run_cs(
             cs_cmd + ["gyroide", params_path, out_dir],
             check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             timeout=600,
@@ -811,7 +812,7 @@ def exportar_finalistas(cfg, F_arr, X_arr, out_dir, n_frente):
               f"espExt={esp_ext:.2f} voxel_stl={voxel_stl:.2f}mm ...")
         t0 = time.time()
         try:
-            proc = subprocess.run(
+            proc = run_cs(
                 cs_cmd + ["gyroide", params_path, out_dir_fin],
                 check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                 timeout=600,

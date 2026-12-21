@@ -19,6 +19,7 @@ import subprocess
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from run_optimization import build_cfg, HERE   # noqa: E402
+from cs_run import run_cs                       # noqa: E402
 
 RES = os.path.join(HERE, "resultados")
 
@@ -93,7 +94,7 @@ def main():
         pth = os.path.join(fin_dir, f"finalista_{idx}_params.json")
         with open(pth, "w", encoding="utf-8") as f:
             json.dump(dto, f, indent=2)
-        subprocess.run(cfg["cs_cmd"] + ["generate", pth, fin_dir], check=True)
+        run_cs(cfg["cs_cmd"] + ["generate", pth, fin_dir], check=True)
         resumen.append((idx, etq, d, voxel))
 
     print("\nFINALISTAS VIABLES — volumen PicoGK exacto + STL:")

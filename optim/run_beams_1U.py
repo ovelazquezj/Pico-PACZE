@@ -66,6 +66,7 @@ from evaluator import cargar_grafo, volumen_analitico_mm3
 from impact_load import F_eq_desde_grosor_mm
 from tpu_material import TPU
 from seleccion_frente import indices_finalistas, indice_rodilla
+from cs_run import run_cs
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")   # raiz del proyecto
@@ -138,7 +139,7 @@ def medir_costo_sonda(cfg: dict) -> tuple:
     # graph-batch (C# puro)
     t0 = time.time()
     try:
-        subprocess.run(
+        run_cs(
             cs_cmd + ["graph-batch", batch_path, bridge],
             check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             timeout=60,
@@ -285,7 +286,7 @@ def recalcular_volumen_exacto(cfg: dict, X_frente: np.ndarray,
               f"voxel={voxel_exact:.3f}mm ...")
         t0 = time.time()
         try:
-            subprocess.run(
+            run_cs(
                 cs_cmd + ["generate", params_path, out_dir_k],
                 check=True,
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -381,7 +382,7 @@ def exportar_finalistas(cfg: dict, F_arr: np.ndarray, X_arr: np.ndarray,
               f"rext={rext:.2f} voxel_stl={voxel_stl:.3f}mm ...")
         t0 = time.time()
         try:
-            proc = subprocess.run(
+            proc = run_cs(
                 cs_cmd + ["generate", params_path, out_dir_fin],
                 check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                 timeout=600,

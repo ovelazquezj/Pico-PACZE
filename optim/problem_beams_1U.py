@@ -46,6 +46,7 @@ from evaluator_beams_mo import desplazamiento_max_mo
 from evaluator import cargar_grafo, volumen_analitico_mm3
 from impact_load import F_eq_desde_grosor_mm
 from tpu_material import TPU
+from cs_run import run_cs
 
 _BIG = 1.0e9   # penalizacion para individuos invalidos / FEM fallido
 
@@ -161,7 +162,7 @@ class ProtectorProblemBeams1U(Problem):
         # 2) graph-batch: C# puro, sin PicoGK, rapido (milisegundos toda la generacion)
         t_graph_start = time.time()
         try:
-            subprocess.run(
+            run_cs(
                 cs_cmd + ["graph-batch", batch_path, bridge],
                 check=True,
                 stdout=subprocess.DEVNULL,

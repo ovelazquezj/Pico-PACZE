@@ -64,6 +64,7 @@ sys.path.insert(0, _OPTIM)
 from evaluator_gyroide import cargar_volume_grid
 from fea_sfepy import resolver_hex
 from tpu_material import TPU
+from cs_run import run_cs
 from impact_load import F_eq_desde_grosor_mm
 
 # ---------------------------------------------------------------------------
@@ -132,7 +133,7 @@ def _run_dotnet_generate(params: dict, out_dir: str) -> str:
     with open(params_path, 'w', encoding='utf-8') as f:
         json.dump(params, f, indent=2)
 
-    result = subprocess.run(
+    result = run_cs(
         ['dotnet', 'run', '-c', 'Release', '--no-build', '--',
          'generate', params_path, out_dir],
         cwd=_APP,
@@ -154,7 +155,7 @@ def _run_dotnet_gyroide(params: dict, out_dir: str) -> str:
     with open(params_path, 'w', encoding='utf-8') as f:
         json.dump(params, f, indent=2)
 
-    result = subprocess.run(
+    result = run_cs(
         ['dotnet', 'run', '-c', 'Release', '--no-build', '--',
          'gyroide', params_path, out_dir],
         cwd=_APP,

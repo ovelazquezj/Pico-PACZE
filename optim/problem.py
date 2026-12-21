@@ -21,6 +21,7 @@ import numpy as np                                                  # noqa: E402
 from pymoo.core.problem import Problem                              # noqa: E402
 from evaluator import cargar_grafo, volumen_analitico_mm3, desplazamiento_max_mm   # noqa: E402
 from tpu_material import TPU                                        # noqa: E402
+from cs_run import run_cs                                           # noqa: E402
 
 _BIG = 1.0e9   # penalizacion para individuos invalidos / FEM fallido
 
@@ -71,8 +72,8 @@ class ProtectorProblem(Problem):
         # 2) generador C# (un proceso por generacion). Malla usa PicoGK (graph-malla-batch);
         #    el resto es C# puro (graph-batch, sin ventana).
         modo = "graph-malla-batch" if cfg.get("forma") == "malla" else "graph-batch"
-        subprocess.run(cfg["cs_cmd"] + [modo, batch_path, bridge],
-                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        run_cs(cfg["cs_cmd"] + [modo, batch_path, bridge],
+               check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
         # 3) objetivos + restricciones por individuo
         F = np.full((n, 2), _BIG, dtype=float)
