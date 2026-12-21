@@ -23,7 +23,9 @@ Los resultados de v1.0.0 (`resultados_beams_1U/`, `optim/resultados_gyroide_1U/`
 
 1. **Filtro de validez gyroide** (`optim/evaluator_gyroide.py`, decisión del autor, commit 9cddecc).
    Un individuo se marca NO válido y se penaliza como restricción violada (G3 = 1, F = 1e9) **solo si
-   su desplazamiento es mayor de 1e3 mm** (mecanismo: SfePy devuelve 1e12–1e14 mm sin fallar). La
+   su desplazamiento es mayor del umbral** (mecanismo: SfePy devuelve 1e12–1e14 mm sin fallar). Estas
+  corridas usaron 1e3 mm; desde el 2026-12-21 el umbral es 1e6 mm (margen con E = 9.8 MPa) y
+  clasifica igual a los 119 individuos evaluados. La
    fracción del componente principal conexo por caras se registra como diagnóstico, sin invalidar.
 
    - **Corrida actual:** 8 de 60 individuos no válidos, todos por desplazamiento (1.8e13 a 1.0e14 mm).
@@ -82,17 +84,29 @@ python run_con_reintento.py optim/run_gyroide_1U.py --acoplar-masa --pop 12 --ge
 - **Carga:** para cada diseño, F_eq se multiplica por (m_total/1.33)²: de 1.3 a 5.4 en beams (con la
   masa analítica) y de 2.1 a 4.4 en gyroide. En consecuencia, los desplazamientos suben en todo el
   frente. El más rígido pasa de 19.5 a 54.8 mm (beams) y de 1.58 a 7.07 mm (gyroide).
-- **Forma del frente** (*pendiente para gyroide:* este análisis y `comparacion_v1_vs_acoplada.*` se
-  hicieron con el frente gyroide anterior, de 7 soluciones, y no se han rehecho con el actual): el acoplamiento penaliza más a los diseños pesados, porque F_eq ∝ m_total².
+- **Forma del frente** (rehecho el 2026-12-21 con el frente gyroide vigente, de 11 filas; script
+  `comparar_v1.py`; la parte de beams sale idéntica): el acoplamiento penaliza más a los diseños
+  pesados, porque F_eq ∝ m_total².
   Si se re-escala el frente de v1.0.0 a posteriori (desp × (m_total/1.33)²; es exacto en un FEM lineal
   para gyroide, y en beams es aproximado porque usa la masa exacta y no la analítica),
   cambia poco el orden: en beams un punto (582 g) pasa a estar dominado, y en gyroide dos
   (636 y 704 g). Ver `comparacion_v1_vs_acoplada.png` / `.json`.
+  - El re-escalado es exacto en gyroide: la rodilla acoplada (703.475 g, 34.246 mm) es la misma
+    geometría que el individuo `g0 i7` de v1.0.0 (703.475 g, 14.650 mm), y 14.650 × (2.0335/1.33)²
+    = 34.25 mm.
 - **Re-optimizado contra v1.0.0 re-escalado.** Ningún frente domina al otro en todo el rango.
-  - **Gyroide** (frente anterior, de 7 soluciones; *pendiente rehacerlo*): el frente acoplado es mejor en los extremos: más ligero (513 g) y más rígido
-    (1419 g, 6.8 mm, contra 1500 g y 7.2 mm). Entre 820 y 1360 g, en cambio, los diseños de v1.0.0
-    re-escalados (unos 14 mm) superan al frente acoplado (16–11 mm). Eso indica una convergencia
-    incompleta con pop = 12 / gen = 5 (además, el filtro cambia la trayectoria), no un efecto físico.
+  - **Gyroide** (frente vigente, 11 filas; rehecho el 2026-12-21): el frente acoplado domina 7 de
+    los 12 puntos re-escalados de v1.0.0, y v1.0.0 re-escalado domina 3 de las 10 geometrías
+    acopladas (más la rodilla, que es la misma geometría y empata).
+    - Gana en los extremos: más ligero (578 g, aunque muy flexible: 184 mm) y más rígido (1374 g y
+      7.43 mm; 1466 g y 7.07 mm, contra 1500 g y 7.16 mm).
+    - En el tramo medio gana `g003_i002` (775 g, 13.8 mm), que domina los cinco puntos re-escalados
+      de 821 a 1362 g (14–15 mm). Así cambia la conclusión de la corrida anterior, en la que v1.0.0
+      re-escalado ganaba entre 820 y 1360 g.
+    - Pierde en 620.5 g (59.3 mm, contra 616.7 g y 55.2 mm) y en 771–772 g (unos 27 mm, contra
+      753 g y 22.8 mm). Entre 776 y 1374 g el frente acoplado no tiene puntos.
+    - Esas pérdidas indican una convergencia incompleta con pop = 12 / gen = 5, no un efecto físico.
+    - Cifras en `comparacion_v1_vs_acoplada.json` (frente acoplado y re-escalado).
   - **Beams:** el frente acoplado gana entre 560 y 800 g (unos 90–67 mm, contra 200–360 mm) y pierde
     entre 250 y 500 g. Parte de la desventaja viene del sesgo de la masa analítica descrito arriba.
 - **Desplazamientos > 1e3 mm en beams:** 6 de los 16 puntos del frente acoplado (5 en v1.0.0). Son
